@@ -1,0 +1,11 @@
+{% extends "homepage/base.html" %}
+{% load static homepage_extras %}
+
+{% block content %}
+  <section class="not-found">
+    <p class="eyebrow">Error 404</p>
+    <h1>Page not found</h1>
+    <p>The page you are looking for does not exist or has moved.</p>
+    <a class="pill" href="{% url 'home' %}">{% icon "arrow-left" %}<span>Back to the home page</span></a>
+  </section>
+{% endblock %}

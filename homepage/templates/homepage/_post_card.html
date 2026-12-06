@@ -1,0 +1,15 @@
+{% load static homepage_extras %}
+<a class="post-card" href="{% url post.url_name %}">
+  <div class="post-card__media">
+    <img src="{% asset post.image %}" width="{{ post.image_width }}" height="{{ post.image_height }}" alt="{{ post.image_alt }}" loading="lazy" decoding="async">
+  </div>
+  <div class="post-card__body">
+    <p class="post-card__meta">
+      <span class="badge">{{ post.kicker }}</span>
+      <time datetime="{{ post.date_iso }}">{{ post.date }}</time>
+    </p>
+    {% if heading == "h2" %}<h2 class="post-card__title">{{ post.title }}</h2>{% else %}<h3 class="post-card__title">{{ post.title }}</h3>{% endif %}
+    <p class="post-card__text">{{ post.description }}</p>
+    <span class="post-card__cta">Read the post {% icon "arrow-right" %}</span>
+  </div>
+</a>

@@ -1,0 +1,92 @@
+{% load static homepage_extras %}<!doctype html>
+<html lang="en" data-theme="{% if profile.default_theme == 'light' %}light{% else %}dark{% endif %}" data-default-theme="{{ profile.default_theme|default:'dark' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta.title }}</title>
+  <meta name="description" content="{{ meta.description }}">
+  <meta name="author" content="{{ profile.name }}">
+  <meta name="color-scheme" content="{% if profile.default_theme == 'light' %}light dark{% else %}dark light{% endif %}">
+  <meta name="theme-color" content="{% if profile.default_theme == 'light' %}#f6f7fb{% else %}#080c18{% endif %}">
+  <script>
+    // Pick the theme before the first paint: saved choice, else the site default.
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("theme"); } catch (error) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = root.getAttribute("data-default-theme");
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+      }
+      root.setAttribute("data-theme", theme);
+      root.classList.add("js");
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#f6f7fb" : "#080c18");
+    })();
+  </script>
+  {% if meta.noindex %}
+  <meta name="robots" content="noindex">
+  {% else %}
+  <link rel="canonical" href="{{ meta.url }}">
+  <meta property="og:site_name" content="{{ profile.name }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{{ meta.title }}">
+  <meta property="og:description" content="{{ meta.description }}">
+  <meta property="og:url" content="{{ meta.url }}">
+  <meta property="og:image" content="{{ meta.image }}">
+  <meta name="twitter:card" content="{{ meta.card }}">
+  {% endif %}
+  <link rel="icon" type="image/png" sizes="32x32" href="{% asset 'homepage/favicon-32.png' %}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% asset 'homepage/favicon-192.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% asset 'homepage/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% asset 'homepage/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span>{{ profile.name }}</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav__home" href="{% url 'home' %}"{% if nav == 'home' %} aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'publications' %}"{% if nav == 'publications' %} aria-current="page"{% endif %}>Publications</a>
+        <a href="{% url 'blog' %}"{% if nav == 'blog' %} aria-current="page"{% endif %}>Blog</a>
+      </nav>
+      <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+        {% icon "sun" "theme-toggle__sun" %}
+        {% icon "moon" "theme-toggle__moon" %}
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="{% block main_class %}page{% endblock %}" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>&copy; {% now "Y" %} {{ profile.name }}</p>
+      <ul class="site-footer__links" aria-label="Profiles">
+        {% for contact in profile.contacts %}
+          <li>
+            <a class="icon-button" href="{{ contact.url }}"{% if contact.icon != 'mail' %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ contact.label }}" title="{{ contact.label }}">
+              {% icon contact.icon %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </footer>
+
+  <script src="{% asset 'homepage/site.js' %}" defer></script>
+</body>
+</html>

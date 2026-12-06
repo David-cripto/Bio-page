@@ -1,17 +1,50 @@
-
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-default-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Few-step text generation with Inverse Distillation | David Li</title>
   <meta name="description" content="Blog post about few-step text generation with Inverse Distillation">
-  <title>IDLM Blog | David Li</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="/Bio-page/static/homepage/favicon-32.png?v=20260530-balanced-hero">
-  <link rel="icon" type="image/png" sizes="192x192" href="/Bio-page/static/homepage/favicon-192.png?v=20260530-balanced-hero">
-  <link rel="apple-touch-icon" sizes="180x180" href="/Bio-page/static/homepage/apple-touch-icon.png?v=20260530-balanced-hero">
+  <meta name="author" content="David Li">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7fb">
+  <script>
+    // Pick the theme before the first paint: saved choice, else the site default.
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("theme"); } catch (error) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = root.getAttribute("data-default-theme");
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+      }
+      root.setAttribute("data-theme", theme);
+      root.classList.add("js");
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#f6f7fb" : "#080c18");
+    })();
+  </script>
+
+  <link rel="canonical" href="https://david-cripto.github.io/Bio-page/blog/idlm/">
+  <meta property="og:site_name" content="David Li">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Few-step text generation with Inverse Distillation | David Li">
+  <meta property="og:description" content="Blog post about few-step text generation with Inverse Distillation">
+  <meta property="og:url" content="https://david-cripto.github.io/Bio-page/blog/idlm/">
+  <meta property="og:image" content="https://david-cripto.github.io/Bio-page/static/homepage/blog/idlm-teaser-og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/Bio-page/static/homepage/favicon-32.png?v=be8c57cfc3">
+  <link rel="icon" type="image/png" sizes="192x192" href="/Bio-page/static/homepage/favicon-192.png?v=6bd138c0a1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/Bio-page/static/homepage/apple-touch-icon.png?v=51bc86a266">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/Bio-page/static/homepage/site.css?v=28380ec9bf">
+
+  <link rel="stylesheet" href="/Bio-page/static/homepage/blog.css?v=b162f13913">
   <script>
     window.MathJax = {
       tex: {
@@ -27,23 +60,39 @@
     };
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-  <link rel="stylesheet" href="/Bio-page/static/homepage/concept.css?v=20260606-section-heading-size">
+
 </head>
 <body>
-  <main class="blog-shell">
-    <nav class="top-nav" aria-label="Research page navigation">
-      <a href="/Bio-page/">Home</a>
-      <a href="/Bio-page/publications/">Publications</a>
-      <a href="/Bio-page/blog/">Blog</a>
-    </nav>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/Bio-page/">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span>David Li</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav__home" href="/Bio-page/">Home</a>
+        <a href="/Bio-page/publications/">Publications</a>
+        <a href="/Bio-page/blog/" aria-current="page">Blog</a>
+      </nav>
+      <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon icon--sun theme-toggle__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon icon--moon theme-toggle__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="post" tabindex="-1">
 
     <header class="blog-hero">
+      <a class="back-link" href="/Bio-page/blog/"><svg class="icon icon--arrow-left" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg><span>Blog</span></a>
       <div class="blog-hero-heading">
-        <h1><span>Few-step text generation</span><span>with Inverse Distillation</span></h1>
+        <h1><span>Few-step text generation</span> <span>with Inverse Distillation</span></h1>
         <div class="blog-meta" aria-label="Post metadata">
           <span>David Li · MBZUAI</span>
-          <span>ICML 2026</span>
-          <span>Created May 29, 2026</span>
+          <span class="badge">ICML 2026</span>
+          <span>Created <time datetime="2026-05-29">May 29, 2026</time></span>
         </div>
       </div>
       <div class="blog-hero-copy">
@@ -56,93 +105,119 @@
           compressing long denoising chains into a few reliable steps.
         </p>
         <div class="blog-actions">
-          <a class="resource-icon" href="https://david-cripto.github.io/idlm-project-page/" target="_blank" rel="noopener noreferrer" aria-label="Project page">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 4.8A1.8 1.8 0 0 1 4.8 3h14.4A1.8 1.8 0 0 1 21 4.8v10.4a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 15.2V4.8Z"/>
-              <path d="M8 21h8"/>
-              <path d="M12 17v4"/>
-            </svg>
-          </a>
-          <a class="resource-icon" href="https://arxiv.org/abs/2602.19066" target="_blank" rel="noopener noreferrer" aria-label="Paper">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/>
-              <path d="M14 3v5h5"/>
-              <path d="M9 13h6"/>
-              <path d="M9 17h6"/>
-              <path d="M9 9h1"/>
-            </svg>
-          </a>
-          <a class="resource-icon" href="https://github.com/David-cripto/IDLM" target="_blank" rel="noopener noreferrer" aria-label="Code">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m16 18 6-6-6-6"/>
-              <path d="m8 6-6 6 6 6"/>
-              <path d="m14 4-4 16"/>
-            </svg>
-          </a>
-          <a class="resource-icon" href="https://huggingface.co/kekchpek/models" target="_blank" rel="noopener noreferrer" aria-label="Checkpoints">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <ellipse cx="12" cy="5" rx="8" ry="3"/>
-              <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>
-              <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>
-            </svg>
-          </a>
+          <a class="pill" href="https://david-cripto.github.io/idlm-project-page/" target="_blank" rel="noopener noreferrer"><svg class="icon icon--monitor" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span>Project page</span></a>
+          <a class="pill" href="https://arxiv.org/abs/2602.19066" target="_blank" rel="noopener noreferrer"><svg class="icon icon--paper" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></svg><span>Paper</span></a>
+          <a class="pill" href="https://github.com/David-cripto/IDLM" target="_blank" rel="noopener noreferrer"><svg class="icon icon--code" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>Code</span></a>
+          <a class="pill" href="https://huggingface.co/kekchpek/models" target="_blank" rel="noopener noreferrer"><svg class="icon icon--database" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Checkpoints</span></a>
         </div>
       </div>
       <figure class="blog-figure blog-hero-figure">
-        <img src="/Bio-page/static/homepage/blog/idlm-teaser.png" alt="Current arXiv teaser comparing diffusion training with inverse distillation">
+        <img src="/Bio-page/static/homepage/blog/idlm-teaser.png?v=5ffc8efe63" width="1956" height="796" alt="Current arXiv teaser comparing diffusion training with inverse distillation">
         <figcaption>Standard DLM training learns a many-step diffusion model from data, whereas IDLM fixes a pretrained teacher and learns a student distribution.</figcaption>
       </figure>
     </header>
 
-    <section id="contents" class="blog-contents" aria-labelledby="contents-title">
-      <p class="label" id="contents-title">Contents</p>
-      <ol>
-        <li>
-          <a href="#motivation">Motivation</a>
-          <span class="toc-note">Why language diffusion is attractive, and why its inference is still the bottleneck.</span>
-          <ol>
-            <li><a href="#generation-approaches">Autoregression vs Diffusion</a></li>
-            <li><a href="#diffusion-inference">Diffusion Inference</a></li>
-            <li><a href="#image-distillation">Distillation in the Image Domain</a></li>
-          </ol>
-        </li>
-        <li>
-          <a href="#inverse-distillation">Inverse Distillation</a>
-          <span class="toc-note">The distribution-matching view behind IDLM.</span>
-          <ol>
-            <li><a href="#distillation-families">Two Distillation Families</a></li>
-            <li><a href="#inverse-view">Inverse Distillation View</a></li>
-            <li><a href="#language-transfer">From Images to Language</a></li>
-          </ol>
-        </li>
-        <li>
-          <a href="#idlm">IDLM: Inverse-distilled Diffusion Language Models</a>
-          <span class="toc-note">How inverse distillation transfers to the discrete language domain.</span>
-          <ol>
-            <li><a href="#theory">Theoretical Guarantees</a></li>
-            <li><a href="#discrete-practice">Discrete Non-Smoothness</a></li>
-            <li><a href="#sequence-capacity">Sequence-Level Generative Capacity</a></li>
-            <li><a href="#loss-intuition">Loss Intuition</a></li>
-            <li><a href="#final-algorithm">Final Algorithm</a></li>
-          </ol>
-        </li>
-        <li>
-          <a href="#results">Results</a>
-          <span class="toc-note">Empirical evaluation of IDLM under few-step sampling budgets.</span>
-          <ol>
-            <li><a href="#gsm8k">Conditional generation on TinyGSM</a></li>
-            <li><a href="#openwebtext">Unconditional generation on OpenWebText</a></li>
-          </ol>
-        </li>
-        <li>
-          <a href="#conclusion">Conclusion</a>
-          <span class="toc-note">The practical takeaway from IDLM.</span>
-        </li>
-        <li>
-          <a href="#bibtex">BibTeX</a>
-        </li>
-      </ol>
-    </section>
+    <details id="contents" class="toc-inline" data-toc>
+      <summary><svg class="icon icon--list" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg><span>Contents</span><svg class="icon icon--chevron-down toc-inline__chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <ol class="toc-list">
+  <li>
+    <a href="#motivation">Motivation</a>
+    <span class="toc-note">Why language diffusion is attractive, and why its inference is still the bottleneck.</span>
+    <ol>
+      <li><a href="#generation-approaches">Autoregression vs Diffusion</a></li>
+      <li><a href="#diffusion-inference">Diffusion Inference</a></li>
+      <li><a href="#image-distillation">Distillation in the Image Domain</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#inverse-distillation">Inverse Distillation</a>
+    <span class="toc-note">The distribution-matching view behind IDLM.</span>
+    <ol>
+      <li><a href="#distillation-families">Two Distillation Families</a></li>
+      <li><a href="#inverse-view">Inverse Distillation View</a></li>
+      <li><a href="#language-transfer">From Images to Language</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#idlm">IDLM: Inverse-distilled Diffusion Language Models</a>
+    <span class="toc-note">How inverse distillation transfers to the discrete language domain.</span>
+    <ol>
+      <li><a href="#theory">Theoretical Guarantees</a></li>
+      <li><a href="#discrete-practice">Discrete Non-Smoothness</a></li>
+      <li><a href="#sequence-capacity">Sequence-Level Generative Capacity</a></li>
+      <li><a href="#loss-intuition">Loss Intuition</a></li>
+      <li><a href="#final-algorithm">Final Algorithm</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#results">Results</a>
+    <span class="toc-note">Empirical evaluation of IDLM under few-step sampling budgets.</span>
+    <ol>
+      <li><a href="#gsm8k">Conditional generation on TinyGSM</a></li>
+      <li><a href="#openwebtext">Unconditional generation on OpenWebText</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#conclusion">Conclusion</a>
+    <span class="toc-note">The practical takeaway from IDLM.</span>
+  </li>
+  <li>
+    <a href="#bibtex">BibTeX</a>
+  </li>
+</ol>
+
+    </details>
+
+    <nav class="toc-rail" aria-label="Contents" data-toc data-toc-rail>
+      <p class="toc-rail__title">Contents</p>
+      <ol class="toc-list">
+  <li>
+    <a href="#motivation">Motivation</a>
+    <span class="toc-note">Why language diffusion is attractive, and why its inference is still the bottleneck.</span>
+    <ol>
+      <li><a href="#generation-approaches">Autoregression vs Diffusion</a></li>
+      <li><a href="#diffusion-inference">Diffusion Inference</a></li>
+      <li><a href="#image-distillation">Distillation in the Image Domain</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#inverse-distillation">Inverse Distillation</a>
+    <span class="toc-note">The distribution-matching view behind IDLM.</span>
+    <ol>
+      <li><a href="#distillation-families">Two Distillation Families</a></li>
+      <li><a href="#inverse-view">Inverse Distillation View</a></li>
+      <li><a href="#language-transfer">From Images to Language</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#idlm">IDLM: Inverse-distilled Diffusion Language Models</a>
+    <span class="toc-note">How inverse distillation transfers to the discrete language domain.</span>
+    <ol>
+      <li><a href="#theory">Theoretical Guarantees</a></li>
+      <li><a href="#discrete-practice">Discrete Non-Smoothness</a></li>
+      <li><a href="#sequence-capacity">Sequence-Level Generative Capacity</a></li>
+      <li><a href="#loss-intuition">Loss Intuition</a></li>
+      <li><a href="#final-algorithm">Final Algorithm</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#results">Results</a>
+    <span class="toc-note">Empirical evaluation of IDLM under few-step sampling budgets.</span>
+    <ol>
+      <li><a href="#gsm8k">Conditional generation on TinyGSM</a></li>
+      <li><a href="#openwebtext">Unconditional generation on OpenWebText</a></li>
+    </ol>
+  </li>
+  <li>
+    <a href="#conclusion">Conclusion</a>
+    <span class="toc-note">The practical takeaway from IDLM.</span>
+  </li>
+  <li>
+    <a href="#bibtex">BibTeX</a>
+  </li>
+</ol>
+
+    </nav>
 
     <article class="blog-article">
       <section id="motivation" class="blog-section">
@@ -195,17 +270,13 @@
           <div class="generation-animation-grid">
             <div class="generation-animation-item">
               <span>Autoregressive</span>
-              <img
-                class="generation-animation"
-                src="/Bio-page/static/homepage/blog/idlm-autoregressive-generation.gif?v=20260530-slower-gifs"
-                alt="Animated autoregressive token row filling one token at a time">
+              <img class="generation-animation only-dark" src="/Bio-page/static/homepage/blog/idlm-autoregressive-generation.gif?v=cdb08bbc8a" width="1400" height="295" alt="Animated autoregressive token row filling one token at a time" loading="lazy" decoding="async">
+              <img class="generation-animation only-light" src="/Bio-page/static/homepage/blog/idlm-autoregressive-generation-light.gif?v=f9a9de99bc" width="1400" height="295" alt="Animated autoregressive token row filling one token at a time" loading="lazy" decoding="async">
             </div>
             <div class="generation-animation-item">
               <span>Diffusion</span>
-              <img
-                class="generation-animation"
-                src="/Bio-page/static/homepage/blog/idlm-diffusion-generation.gif?v=20260530-slower-gifs"
-                alt="Animated diffusion token row moving from unknown tokens to a complete sentence">
+              <img class="generation-animation only-dark" src="/Bio-page/static/homepage/blog/idlm-diffusion-generation.gif?v=80fd9c5354" width="1400" height="295" alt="Animated diffusion token row moving from unknown tokens to a complete sentence" loading="lazy" decoding="async">
+              <img class="generation-animation only-light" src="/Bio-page/static/homepage/blog/idlm-diffusion-generation-light.gif?v=a624375c0d" width="1400" height="295" alt="Animated diffusion token row moving from unknown tokens to a complete sentence" loading="lazy" decoding="async">
             </div>
           </div>
           <figcaption>
@@ -224,7 +295,7 @@
         </p>
         <figure class="problem-figure" aria-label="Sequential language denoising bottleneck">
           <div class="problem-panels">
-            <div class="problem-panel problem-panel-text">
+            <div class="problem-panel problem-panel-text" data-scroll-frame>
               <div class="problem-panel-head">
                 <span>Language diffusion generation</span>
                 <strong>\(T\) sequential token-denoising steps</strong>
@@ -341,10 +412,8 @@
           <div class="factorization-card factorization-gif-card">
             <span>Large factorized jump</span>
             <strong>Correlation can break</strong>
-            <img
-              class="factorization-gif"
-              src="/Bio-page/static/homepage/blog/idlm-factorization-large-step.gif?v=20260530-slower-gifs"
-              alt="Large factorized denoising jump producing a noun-verb agreement conflict">
+            <img class="factorization-gif only-dark" src="/Bio-page/static/homepage/blog/idlm-factorization-large-step.gif?v=dc1a05e03f" width="1400" height="424" alt="Large factorized denoising jump producing a noun-verb agreement conflict" loading="lazy" decoding="async">
+            <img class="factorization-gif only-light" src="/Bio-page/static/homepage/blog/idlm-factorization-large-step-light.gif?v=68a9434816" width="1400" height="424" alt="Large factorized denoising jump producing a noun-verb agreement conflict" loading="lazy" decoding="async">
             <p>
               Independent choices can create incompatible tokens, for example <code>cat</code> with
               <code>are</code>.
@@ -353,10 +422,8 @@
           <div class="factorization-card factorization-gif-card">
             <span>Many small steps</span>
             <strong>Small errors get repaired</strong>
-            <img
-              class="factorization-gif"
-              src="/Bio-page/static/homepage/blog/idlm-factorization-small-steps.gif?v=20260530-slower-gifs"
-              alt="Many small denoising steps correcting a noun-verb agreement conflict">
+            <img class="factorization-gif only-dark" src="/Bio-page/static/homepage/blog/idlm-factorization-small-steps.gif?v=c4cf10dce0" width="1400" height="424" alt="Many small denoising steps correcting a noun-verb agreement conflict" loading="lazy" decoding="async">
+            <img class="factorization-gif only-light" src="/Bio-page/static/homepage/blog/idlm-factorization-small-steps-light.gif?v=5308a72a3c" width="1400" height="424" alt="Many small denoising steps correcting a noun-verb agreement conflict" loading="lazy" decoding="async">
             <p>
               A short correction can use the partially cleaned context before choosing the next token.
             </p>
@@ -387,7 +454,7 @@
         </p>
         <figure class="problem-figure image-diffusion-figure" aria-label="Sequential image denoising bottleneck">
           <div class="problem-panels">
-            <div class="problem-panel image-diffusion-panel">
+            <div class="problem-panel image-diffusion-panel" data-scroll-frame>
               <div class="problem-panel-head">
                 <span>Image diffusion generation</span>
                 <strong>\(T\) sequential denoising steps</strong>
@@ -395,21 +462,21 @@
               <div class="problem-steps image-diffusion-steps" aria-label="Cat image denoising timeline">
                 <div class="problem-node">
                   <span class="problem-node-label">Input noise</span>
-                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-noise.png?v=20260529-cat-blocks" alt="Random image noise before denoising">
+                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-noise.png?v=b015c03452" width="180" height="180" alt="Random image noise before denoising" loading="lazy" decoding="async">
                 </div>
                 <div class="problem-node">
                   <span class="problem-node-label">Step&nbsp;\(1\)</span>
-                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-1.png?v=20260529-cat-blocks" alt="First cat image denoising step">
+                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-1.png?v=36a531368b" width="180" height="180" alt="First cat image denoising step" loading="lazy" decoding="async">
                   <span class="problem-model">Denoising model</span>
                 </div>
                 <div class="problem-node">
                   <span class="problem-node-label">Step&nbsp;\(2\)</span>
-                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-2.png?v=20260529-cat-blocks" alt="Second cat image denoising step">
+                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-2.png?v=19cf294a58" width="180" height="180" alt="Second cat image denoising step" loading="lazy" decoding="async">
                   <span class="problem-model">Denoising model</span>
                 </div>
                 <div class="problem-node">
                   <span class="problem-node-label">Step&nbsp;\(3\)</span>
-                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-3.png?v=20260529-cat-blocks" alt="Third cat image denoising step with visible cat">
+                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-3.png?v=3c451285fe" width="180" height="180" alt="Third cat image denoising step with visible cat" loading="lazy" decoding="async">
                   <span class="problem-model">Denoising model</span>
                 </div>
                 <div class="problem-node problem-dots">
@@ -417,12 +484,12 @@
                 </div>
                 <div class="problem-node">
                   <span class="problem-node-label">Step&nbsp;\(T-1\)</span>
-                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-late.png?v=20260529-cat-blocks" alt="Late cat image denoising step near the final image">
+                  <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-late.png?v=f8d659765c" width="180" height="180" alt="Late cat image denoising step near the final image" loading="lazy" decoding="async">
                   <span class="problem-model">Denoising model</span>
                 </div>
                 <div class="problem-node problem-final-node">
                   <span class="problem-node-label">Step&nbsp;\(T\)</span>
-                  <img class="cat-board cat-board-final" src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=20260529-cat-blocks" alt="Final generated tabby cat image">
+                  <img class="cat-board cat-board-final" src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=1ae3655543" width="180" height="180" alt="Final generated tabby cat image" loading="lazy" decoding="async">
                   <span class="problem-model">Denoising model</span>
                 </div>
               </div>
@@ -453,7 +520,7 @@
           token choices in the same way, and large factorized jumps can break cross-token structure.
         </p>
         <figure class="distill-figure" aria-label="Distilled image diffusion with k denoising steps">
-          <div class="problem-panel distill-panel">
+          <div class="problem-panel distill-panel" data-scroll-frame>
             <div class="problem-panel-head">
               <span>Distilled image diffusion</span>
               <strong>\(k\) student denoising steps, \(k \ll T\)</strong>
@@ -461,26 +528,26 @@
             <div class="problem-steps distill-steps" aria-label="k-step distilled cat image denoising timeline">
               <div class="problem-node">
                 <span class="problem-node-label">Input noise</span>
-                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-noise.png?v=20260529-cat-blocks" alt="Random image noise before distilled denoising">
+                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-noise.png?v=b015c03452" width="180" height="180" alt="Random image noise before distilled denoising" loading="lazy" decoding="async">
               </div>
               <div class="problem-node">
                 <span class="problem-node-label">Step&nbsp;\(1\)</span>
-                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-1.png?v=20260529-cat-blocks" alt="First distilled cat image denoising step">
+                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-1.png?v=36a531368b" width="180" height="180" alt="First distilled cat image denoising step" loading="lazy" decoding="async">
                 <span class="problem-model">Student denoiser</span>
               </div>
               <div class="problem-node">
                 <span class="problem-node-label">Step&nbsp;\(2\)</span>
-                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-3.png?v=20260529-cat-blocks" alt="Second distilled cat image denoising step with a visible cat">
+                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-3.png?v=3c451285fe" width="180" height="180" alt="Second distilled cat image denoising step with a visible cat" loading="lazy" decoding="async">
                 <span class="problem-model">Student denoiser</span>
               </div>
               <div class="problem-node">
                 <span class="problem-node-label">Step&nbsp;\(3\)</span>
-                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-late.png?v=20260529-cat-blocks" alt="Third distilled cat image denoising step near the final image">
+                <img class="cat-board" src="/Bio-page/static/homepage/blog/idlm-cat-step-late.png?v=f8d659765c" width="180" height="180" alt="Third distilled cat image denoising step near the final image" loading="lazy" decoding="async">
                 <span class="problem-model">Student denoiser</span>
               </div>
               <div class="problem-node problem-final-node">
                 <span class="problem-node-label">Step&nbsp;\(k\)</span>
-                <img class="cat-board cat-board-final" src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=20260529-cat-blocks" alt="Final distilled generated tabby cat image">
+                <img class="cat-board cat-board-final" src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=1ae3655543" width="180" height="180" alt="Final distilled generated tabby cat image" loading="lazy" decoding="async">
                 <span class="problem-model">Student denoiser</span>
               </div>
             </div>
@@ -531,159 +598,163 @@
           model must be trained while the student changes, but the target is stronger: match the
           distribution, not merely a local denoising shortcut.
         </p>
-        <figure class="distillation-map" aria-label="Two diffusion distillation views in a two-dimensional toy space">
+        <figure class="distillation-map" aria-label="Two diffusion distillation views in a two-dimensional toy space" data-animated>
           <div class="distillation-map-grid">
             <div class="distill-map-panel">
               <div class="distill-map-head">
                 <span>Consistency-like</span>
                 <strong>shorten the trajectory</strong>
               </div>
-              <svg class="distill-svg" viewBox="0 0 560 330" role="img" aria-labelledby="consistency-map-title consistency-map-desc">
-                <title id="consistency-map-title">Consistency-like distillation shortens a teacher trajectory</title>
-                <desc id="consistency-map-desc">A long teacher denoising curve is replaced by a few larger student jumps in a two-dimensional space.</desc>
-                <defs>
-                  <radialGradient id="noiseGlow" cx="50%" cy="50%" r="55%">
-                    <stop offset="0%" stop-color="#b86bff" stop-opacity="0.55" />
-                    <stop offset="100%" stop-color="#19c6ff" stop-opacity="0.04" />
-                  </radialGradient>
-                  <radialGradient id="dataGlow" cx="50%" cy="50%" r="58%">
-                    <stop offset="0%" stop-color="#b5f07c" stop-opacity="0.52" />
-                    <stop offset="100%" stop-color="#19c6ff" stop-opacity="0.05" />
-                  </radialGradient>
-                </defs>
-                <rect class="distill-map-window" x="24" y="28" width="512" height="258" rx="22" />
-                <g class="density-consistency-noise">
-                  <ellipse cx="95" cy="239" rx="72" ry="45" transform="rotate(-8 95 239)" />
-                  <ellipse cx="95" cy="239" rx="48" ry="29" transform="rotate(-8 95 239)" />
-                  <ellipse cx="95" cy="239" rx="25" ry="15" transform="rotate(-8 95 239)" />
-                </g>
-                <g class="density-consistency-data">
-                  <ellipse cx="470" cy="113" rx="88" ry="49" transform="rotate(-15 470 113)" />
-                  <ellipse cx="470" cy="113" rx="58" ry="32" transform="rotate(-15 470 113)" />
-                  <ellipse cx="470" cy="113" rx="30" ry="17" transform="rotate(-15 470 113)" />
-                </g>
-                <g class="distill-cloud noise-cloud">
-                  <circle cx="73" cy="240" r="7" />
-                  <circle cx="103" cy="220" r="7" />
-                  <circle cx="124" cy="248" r="7" />
-                  <circle cx="86" cy="266" r="7" />
-                  <circle cx="132" cy="211" r="7" />
-                  <circle cx="65" cy="215" r="7" />
-                </g>
-                <g class="distill-cloud data-cloud">
-                  <circle cx="456" cy="109" r="7" />
-                  <circle cx="489" cy="94" r="7" />
-                  <circle cx="504" cy="128" r="7" />
-                  <circle cx="430" cy="135" r="7" />
-                  <circle cx="474" cy="151" r="7" />
-                  <circle cx="516" cy="105" r="7" />
-                </g>
-                <g class="teacher-jump-curve">
-                  <path d="M86 246 C133 150 154 153 189 172" />
-                  <path d="M200 178 C235 130 263 119 290 135" />
-                  <path d="M300 141 C337 73 373 63 400 86" />
-                  <path d="M409 93 C443 64 481 39 495 93" />
-                </g>
-                <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(200 178) rotate(29)" />
-                <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(300 141) rotate(31)" />
-                <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(409 93) rotate(40)" />
-                <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(498 105) rotate(76)" />
-                <path id="teacherTracerPath" class="teacher-tracer-path" d="M86 246 C133 150 154 153 200 178 C235 130 263 119 300 141 C337 73 373 63 409 93 C443 64 481 39 498 105" />
-                <circle class="teacher-tracer" r="7">
-                  <animateMotion dur="7.2s" repeatCount="indefinite" rotate="auto">
-                    <mpath href="#teacherTracerPath" />
-                  </animateMotion>
-                </circle>
-                <path class="student-shortcut" d="M86 246 C179 170 286 158 369 111 C417 84 463 74 489 97" />
-                <path class="student-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(498 105) rotate(42)" />
-                <g class="student-anchors">
-                  <circle cx="86" cy="246" r="7" />
-                  <circle cx="275" cy="150" r="7" />
-                  <circle cx="498" cy="105" r="7" />
-                </g>
-                <g class="consistency-callouts" aria-hidden="true">
-                  <g class="plot-callout plot-callout-blue" transform="translate(154 74)">
-                    <rect class="plot-callout-bg" width="146" height="27" rx="8" />
-                    <text x="14" y="18">few-step student path</text>
+              <div class="diagram-scroll" data-scroll-frame>
+                <svg class="distill-svg" viewBox="0 0 560 330" role="img" aria-labelledby="consistency-map-title consistency-map-desc">
+                  <title id="consistency-map-title">Consistency-like distillation shortens a teacher trajectory</title>
+                  <desc id="consistency-map-desc">A long teacher denoising curve is replaced by a few larger student jumps in a two-dimensional space.</desc>
+                  <defs>
+                    <radialGradient id="noiseGlow" cx="50%" cy="50%" r="55%">
+                      <stop class="stop-noise" offset="0%" stop-opacity="0.55" />
+                      <stop class="stop-noise" offset="100%" stop-opacity="0.04" />
+                    </radialGradient>
+                    <radialGradient id="dataGlow" cx="50%" cy="50%" r="58%">
+                      <stop class="stop-aqua" offset="0%" stop-opacity="0.52" />
+                      <stop class="stop-aqua" offset="100%" stop-opacity="0.05" />
+                    </radialGradient>
+                  </defs>
+                  <rect class="distill-map-window" x="24" y="28" width="512" height="258" rx="22" />
+                  <g class="density-consistency-noise">
+                    <ellipse cx="95" cy="239" rx="72" ry="45" transform="rotate(-8 95 239)" />
+                    <ellipse cx="95" cy="239" rx="48" ry="29" transform="rotate(-8 95 239)" />
+                    <ellipse cx="95" cy="239" rx="25" ry="15" transform="rotate(-8 95 239)" />
                   </g>
-                  <g class="plot-callout plot-callout-orange" transform="translate(229 196)">
-                    <rect class="plot-callout-bg" width="96" height="27" rx="8" />
-                    <text x="14" y="18">teacher path</text>
+                  <g class="density-consistency-data">
+                    <ellipse cx="470" cy="113" rx="88" ry="49" transform="rotate(-15 470 113)" />
+                    <ellipse cx="470" cy="113" rx="58" ry="32" transform="rotate(-15 470 113)" />
+                    <ellipse cx="470" cy="113" rx="30" ry="17" transform="rotate(-15 470 113)" />
                   </g>
-                  <g class="plot-callout plot-callout-green" transform="translate(352 32)">
-                    <rect class="plot-callout-bg" width="151" height="27" rx="8" />
-                    <text x="14" y="18">target distribution p<tspan baseline-shift="super" font-size="8">*</tspan></text>
+                  <g class="distill-cloud noise-cloud">
+                    <circle cx="73" cy="240" r="7" />
+                    <circle cx="103" cy="220" r="7" />
+                    <circle cx="124" cy="248" r="7" />
+                    <circle cx="86" cy="266" r="7" />
+                    <circle cx="132" cy="211" r="7" />
+                    <circle cx="65" cy="215" r="7" />
                   </g>
-                </g>
-              </svg>
+                  <g class="distill-cloud data-cloud">
+                    <circle cx="456" cy="109" r="7" />
+                    <circle cx="489" cy="94" r="7" />
+                    <circle cx="504" cy="128" r="7" />
+                    <circle cx="430" cy="135" r="7" />
+                    <circle cx="474" cy="151" r="7" />
+                    <circle cx="516" cy="105" r="7" />
+                  </g>
+                  <g class="teacher-jump-curve">
+                    <path d="M86 246 C133 150 154 153 189 172" />
+                    <path d="M200 178 C235 130 263 119 290 135" />
+                    <path d="M300 141 C337 73 373 63 400 86" />
+                    <path d="M409 93 C443 64 481 39 495 93" />
+                  </g>
+                  <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(200 178) rotate(29)" />
+                  <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(300 141) rotate(31)" />
+                  <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(409 93) rotate(40)" />
+                  <path class="teacher-arrow-head" d="M0 0 L-15 -8.5 L-15 8.5 Z" transform="translate(498 105) rotate(76)" />
+                  <path id="teacherTracerPath" class="teacher-tracer-path" d="M86 246 C133 150 154 153 200 178 C235 130 263 119 300 141 C337 73 373 63 409 93 C443 64 481 39 498 105" />
+                  <circle class="teacher-tracer" r="7">
+                    <animateMotion dur="7.2s" repeatCount="indefinite" rotate="auto">
+                      <mpath href="#teacherTracerPath" />
+                    </animateMotion>
+                  </circle>
+                  <path class="student-shortcut" d="M86 246 C179 170 286 158 369 111 C417 84 463 74 489 97" />
+                  <path class="student-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(498 105) rotate(42)" />
+                  <g class="student-anchors">
+                    <circle cx="86" cy="246" r="7" />
+                    <circle cx="275" cy="150" r="7" />
+                    <circle cx="498" cy="105" r="7" />
+                  </g>
+                  <g class="consistency-callouts" aria-hidden="true">
+                    <g class="plot-callout plot-callout-blue" transform="translate(154 74)">
+                      <rect class="plot-callout-bg" width="146" height="27" rx="8" />
+                      <text x="14" y="18">few-step student path</text>
+                    </g>
+                    <g class="plot-callout plot-callout-orange" transform="translate(229 196)">
+                      <rect class="plot-callout-bg" width="96" height="27" rx="8" />
+                      <text x="14" y="18">teacher path</text>
+                    </g>
+                    <g class="plot-callout plot-callout-green" transform="translate(352 32)">
+                      <rect class="plot-callout-bg" width="151" height="27" rx="8" />
+                      <text x="14" y="18">target distribution p<tspan baseline-shift="super" font-size="8">*</tspan></text>
+                    </g>
+                  </g>
+                </svg>
+              </div>
             </div>
             <div class="distill-map-panel">
               <div class="distill-map-head">
                 <span>Distribution matching</span>
                 <strong>match \(p_\theta\) to \(p^\star\)</strong>
               </div>
-              <svg class="distill-svg" viewBox="0 0 560 330" role="img" aria-labelledby="matching-map-title matching-map-desc">
-                <title id="matching-map-title">Distribution matching aligns a student distribution with the target distribution</title>
-                <desc id="matching-map-desc">A student point cloud is pushed toward a target point cloud instead of following individual teacher trajectories.</desc>
-                <defs>
-                  <radialGradient id="targetDensity" cx="50%" cy="50%" r="60%">
-                    <stop offset="0%" stop-color="#b5f07c" stop-opacity="0.5" />
-                    <stop offset="100%" stop-color="#6ee8ff" stop-opacity="0.04" />
-                  </radialGradient>
-                  <radialGradient id="studentDensity" cx="50%" cy="50%" r="60%">
-                    <stop offset="0%" stop-color="#ffd3a2" stop-opacity="0.46" />
-                    <stop offset="100%" stop-color="#eb7a50" stop-opacity="0.04" />
-                  </radialGradient>
-                </defs>
-                <rect class="distill-map-window" x="24" y="28" width="512" height="258" rx="22" />
-                <g class="density-target">
-                  <ellipse cx="378" cy="150" rx="132" ry="76" transform="rotate(-11 378 150)" />
-                  <ellipse cx="378" cy="150" rx="92" ry="50" transform="rotate(-11 378 150)" />
-                  <ellipse cx="378" cy="150" rx="52" ry="29" transform="rotate(-11 378 150)" />
-                </g>
-                <g class="density-student">
-                  <ellipse cx="164" cy="201" rx="104" ry="56" transform="rotate(15 164 201)" />
-                  <ellipse cx="164" cy="201" rx="68" ry="34" transform="rotate(15 164 201)" />
-                </g>
-                <g class="match-arrows">
-                  <path d="M167 202 C228 178 272 153 321 140" />
-                  <path d="M132 174 C208 127 270 113 334 122" />
-                  <path d="M200 232 C251 225 307 203 363 187" />
-                </g>
-                <path class="match-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(333 142) rotate(10)" />
-                <path class="match-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(346 124) rotate(8)" />
-                <path class="match-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(375 184) rotate(-16)" />
-                <g class="target-samples">
-                  <circle cx="333" cy="132" r="7" />
-                  <circle cx="360" cy="101" r="7" />
-                  <circle cx="392" cy="121" r="7" />
-                  <circle cx="425" cy="142" r="7" />
-                  <circle cx="373" cy="160" r="7" />
-                  <circle cx="326" cy="177" r="7" />
-                  <circle cx="460" cy="176" r="7" />
-                  <circle cx="401" cy="202" r="7" />
-                  <circle cx="458" cy="114" r="7" />
-                </g>
-                <g class="student-samples">
-                  <circle class="match-student m1" cx="110" cy="184" r="7" style="--dx: 218px; --dy: -54px" />
-                  <circle class="match-student m2" cx="150" cy="160" r="7" style="--dx: 206px; --dy: -56px" />
-                  <circle class="match-student m3" cx="177" cy="198" r="7" style="--dx: 196px; --dy: -36px" />
-                  <circle class="match-student m4" cx="202" cy="225" r="7" style="--dx: 190px; --dy: -26px" />
-                  <circle class="match-student m5" cx="136" cy="234" r="7" style="--dx: 190px; --dy: -58px" />
-                  <circle class="match-student m6" cx="221" cy="181" r="7" style="--dx: 208px; --dy: -38px" />
-                </g>
-                <path class="matched-outline" d="M285 161 C318 87 430 74 488 127 C537 173 488 237 395 235 C306 233 258 218 285 161Z" />
-                <g class="distribution-callouts" aria-hidden="true">
-                  <g class="plot-callout plot-callout-orange" transform="translate(62 91)">
-                    <rect class="plot-callout-bg" width="156" height="27" rx="8" />
-                    <text x="14" y="18">student distribution p<tspan baseline-shift="sub" font-size="8">&theta;</tspan></text>
+              <div class="diagram-scroll" data-scroll-frame>
+                <svg class="distill-svg" viewBox="0 0 560 330" role="img" aria-labelledby="matching-map-title matching-map-desc">
+                  <title id="matching-map-title">Distribution matching aligns a student distribution with the target distribution</title>
+                  <desc id="matching-map-desc">A student point cloud is pushed toward a target point cloud instead of following individual teacher trajectories.</desc>
+                  <defs>
+                    <radialGradient id="targetDensity" cx="50%" cy="50%" r="60%">
+                      <stop class="stop-aqua" offset="0%" stop-opacity="0.5" />
+                      <stop class="stop-aqua" offset="100%" stop-opacity="0.04" />
+                    </radialGradient>
+                    <radialGradient id="studentDensity" cx="50%" cy="50%" r="60%">
+                      <stop class="stop-orange" offset="0%" stop-opacity="0.46" />
+                      <stop class="stop-orange" offset="100%" stop-opacity="0.04" />
+                    </radialGradient>
+                  </defs>
+                  <rect class="distill-map-window" x="24" y="28" width="512" height="258" rx="22" />
+                  <g class="density-target">
+                    <ellipse cx="378" cy="150" rx="132" ry="76" transform="rotate(-11 378 150)" />
+                    <ellipse cx="378" cy="150" rx="92" ry="50" transform="rotate(-11 378 150)" />
+                    <ellipse cx="378" cy="150" rx="52" ry="29" transform="rotate(-11 378 150)" />
                   </g>
-                  <g class="plot-callout plot-callout-green" transform="translate(350 45)">
-                    <rect class="plot-callout-bg" width="151" height="27" rx="8" />
-                    <text x="14" y="18">target distribution p<tspan baseline-shift="super" font-size="8">*</tspan></text>
+                  <g class="density-student">
+                    <ellipse cx="164" cy="201" rx="104" ry="56" transform="rotate(15 164 201)" />
+                    <ellipse cx="164" cy="201" rx="68" ry="34" transform="rotate(15 164 201)" />
                   </g>
-                </g>
-              </svg>
+                  <g class="match-arrows">
+                    <path d="M167 202 C228 178 272 153 321 140" />
+                    <path d="M132 174 C208 127 270 113 334 122" />
+                    <path d="M200 232 C251 225 307 203 363 187" />
+                  </g>
+                  <path class="match-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(333 142) rotate(10)" />
+                  <path class="match-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(346 124) rotate(8)" />
+                  <path class="match-arrow-head" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(375 184) rotate(-16)" />
+                  <g class="target-samples">
+                    <circle cx="333" cy="132" r="7" />
+                    <circle cx="360" cy="101" r="7" />
+                    <circle cx="392" cy="121" r="7" />
+                    <circle cx="425" cy="142" r="7" />
+                    <circle cx="373" cy="160" r="7" />
+                    <circle cx="326" cy="177" r="7" />
+                    <circle cx="460" cy="176" r="7" />
+                    <circle cx="401" cy="202" r="7" />
+                    <circle cx="458" cy="114" r="7" />
+                  </g>
+                  <g class="student-samples">
+                    <circle class="match-student m1" cx="110" cy="184" r="7" style="--dx: 218px; --dy: -54px" />
+                    <circle class="match-student m2" cx="150" cy="160" r="7" style="--dx: 206px; --dy: -56px" />
+                    <circle class="match-student m3" cx="177" cy="198" r="7" style="--dx: 196px; --dy: -36px" />
+                    <circle class="match-student m4" cx="202" cy="225" r="7" style="--dx: 190px; --dy: -26px" />
+                    <circle class="match-student m5" cx="136" cy="234" r="7" style="--dx: 190px; --dy: -58px" />
+                    <circle class="match-student m6" cx="221" cy="181" r="7" style="--dx: 208px; --dy: -38px" />
+                  </g>
+                  <path class="matched-outline" d="M285 161 C318 87 430 74 488 127 C537 173 488 237 395 235 C306 233 258 218 285 161Z" />
+                  <g class="distribution-callouts" aria-hidden="true">
+                    <g class="plot-callout plot-callout-orange" transform="translate(62 91)">
+                      <rect class="plot-callout-bg" width="156" height="27" rx="8" />
+                      <text x="14" y="18">student distribution p<tspan baseline-shift="sub" font-size="8">&theta;</tspan></text>
+                    </g>
+                    <g class="plot-callout plot-callout-green" transform="translate(350 45)">
+                      <rect class="plot-callout-bg" width="151" height="27" rx="8" />
+                      <text x="14" y="18">target distribution p<tspan baseline-shift="super" font-size="8">*</tspan></text>
+                    </g>
+                  </g>
+                </svg>
+              </div>
             </div>
           </div>
         </figure>
@@ -742,105 +813,107 @@
             \min_f \mathcal{L}(f,p_\theta).
           \]
         </div>
-        <figure class="inverse-contrast-visual" aria-label="Inverse distillation compares teacher and fake reverse dynamics">
-          <svg class="distill-svg inverse-contrast-svg" viewBox="0 0 900 390" role="img" aria-labelledby="inverse-contrast-title inverse-contrast-desc">
-            <title id="inverse-contrast-title">Inverse distillation compares a frozen teacher with a fake model</title>
-            <desc id="inverse-contrast-desc">The teacher diffusion model and a fake diffusion model both start from the same terminal distribution. The teacher reverses toward the target distribution, while the fake model reverses toward the current student distribution. The loss compares these two reverse dynamics on student samples.</desc>
-            <rect class="distill-map-window" x="24" y="28" width="852" height="326" rx="22" />
-            <g class="inverse-density-terminal">
-              <ellipse cx="130" cy="205" rx="94" ry="58" transform="rotate(-8 130 205)" />
-              <ellipse cx="130" cy="205" rx="62" ry="37" transform="rotate(-8 130 205)" />
-              <ellipse cx="130" cy="205" rx="32" ry="20" transform="rotate(-8 130 205)" />
-            </g>
-            <g class="inverse-density-target">
-              <ellipse cx="728" cy="124" rx="126" ry="60" transform="rotate(-9 728 124)" />
-              <ellipse cx="728" cy="124" rx="82" ry="39" transform="rotate(-9 728 124)" />
-              <ellipse cx="728" cy="124" rx="42" ry="21" transform="rotate(-9 728 124)" />
-            </g>
-            <g class="inverse-density-student">
-              <ellipse cx="724" cy="270" rx="124" ry="58" transform="rotate(8 724 270)" />
-              <ellipse cx="724" cy="270" rx="82" ry="38" transform="rotate(8 724 270)" />
-              <ellipse cx="724" cy="270" rx="42" ry="20" transform="rotate(8 724 270)" />
-            </g>
-            <g class="inverse-target-particles">
-              <circle cx="680" cy="130" r="7" />
-              <circle cx="712" cy="102" r="7" />
-              <circle cx="746" cy="146" r="7" />
-              <circle cx="778" cy="119" r="7" />
-              <circle cx="716" cy="153" r="7" />
-              <circle cx="762" cy="94" r="7" />
-            </g>
-            <g class="inverse-student-particles">
-              <circle cx="680" cy="272" r="7" />
-              <circle cx="713" cy="247" r="7" />
-              <circle cx="748" cy="288" r="7" />
-              <circle cx="782" cy="263" r="7" />
-              <circle cx="718" cy="300" r="7" />
-              <circle cx="758" cy="230" r="7" />
-            </g>
-            <g class="inverse-terminal-particles">
-              <circle cx="95" cy="198" r="7" />
-              <circle cx="126" cy="174" r="7" />
-              <circle cx="157" cy="209" r="7" />
-              <circle cx="137" cy="237" r="7" />
-              <circle cx="106" cy="229" r="7" />
-            </g>
-            <g class="inverse-model-paths">
-              <path class="inverse-teacher-path" d="M155 185 C284 72 470 75 617 105 C680 118 724 118 766 122" />
-              <path class="inverse-fake-path" d="M155 224 C296 309 472 319 622 288 C685 274 728 270 770 267" />
-              <path id="inverseTeacherTrace" class="inverse-motion-path" d="M155 185 C284 72 470 75 617 105 C680 118 724 118 787 123" />
-              <path id="inverseFakeTrace" class="inverse-motion-path" d="M155 224 C296 309 472 319 622 288 C685 274 728 270 790 266" />
-              <path class="inverse-arrow-head inverse-teacher-arrow-head" d="M0 0 L-21 -11.5 L-21 11.5 Z" transform="translate(787 123) rotate(6)" />
-              <path class="inverse-arrow-head inverse-fake-arrow-head" d="M0 0 L-21 -11.5 L-21 11.5 Z" transform="translate(790 266) rotate(-4)" />
-              <circle class="inverse-moving-dot inverse-moving-teacher" r="7">
-                <animateMotion dur="6.4s" repeatCount="indefinite" rotate="auto">
-                  <mpath href="#inverseTeacherTrace" />
-                </animateMotion>
-              </circle>
-              <circle class="inverse-moving-dot inverse-moving-fake" r="7">
-                <animateMotion dur="6.4s" begin="0.35s" repeatCount="indefinite" rotate="auto">
-                  <mpath href="#inverseFakeTrace" />
-                </animateMotion>
-              </circle>
-            </g>
-            <g class="inverse-gap-lines">
-              <path d="M298 108 C328 150 331 239 305 285" />
-              <path d="M461 87 C511 145 516 247 467 304" />
-              <path d="M624 106 C669 151 672 241 629 287" />
-            </g>
-            <g class="inverse-path-dots inverse-teacher-dots">
-              <circle cx="298" cy="108" r="6" />
-              <circle cx="461" cy="87" r="6" />
-              <circle cx="624" cy="106" r="6" />
-            </g>
-            <g class="inverse-path-dots inverse-fake-dots">
-              <circle cx="305" cy="285" r="6" />
-              <circle cx="467" cy="304" r="6" />
-              <circle cx="629" cy="287" r="6" />
-            </g>
-            <g class="inverse-contrast-callouts" aria-hidden="true">
-              <g class="plot-callout plot-callout-blue" transform="translate(339 48)">
-                <rect class="plot-callout-bg" width="102" height="27" rx="8" />
-                <text x="14" y="18">teacher f<tspan baseline-shift="super" font-size="8">*</tspan></text>
+        <figure class="inverse-contrast-visual" aria-label="Inverse distillation compares teacher and fake reverse dynamics" data-animated>
+          <div class="diagram-scroll" data-scroll-frame>
+            <svg class="distill-svg inverse-contrast-svg" viewBox="0 0 900 390" role="img" aria-labelledby="inverse-contrast-title inverse-contrast-desc">
+              <title id="inverse-contrast-title">Inverse distillation compares a frozen teacher with a fake model</title>
+              <desc id="inverse-contrast-desc">The teacher diffusion model and a fake diffusion model both start from the same terminal distribution. The teacher reverses toward the target distribution, while the fake model reverses toward the current student distribution. The loss compares these two reverse dynamics on student samples.</desc>
+              <rect class="distill-map-window" x="24" y="28" width="852" height="326" rx="22" />
+              <g class="inverse-density-terminal">
+                <ellipse cx="130" cy="205" rx="94" ry="58" transform="rotate(-8 130 205)" />
+                <ellipse cx="130" cy="205" rx="62" ry="37" transform="rotate(-8 130 205)" />
+                <ellipse cx="130" cy="205" rx="32" ry="20" transform="rotate(-8 130 205)" />
               </g>
-              <g class="plot-callout plot-callout-orange" transform="translate(351 312)">
-                <rect class="plot-callout-bg" width="73" height="27" rx="8" />
-                <text x="14" y="18">fake f</text>
+              <g class="inverse-density-target">
+                <ellipse cx="728" cy="124" rx="126" ry="60" transform="rotate(-9 728 124)" />
+                <ellipse cx="728" cy="124" rx="82" ry="39" transform="rotate(-9 728 124)" />
+                <ellipse cx="728" cy="124" rx="42" ry="21" transform="rotate(-9 728 124)" />
               </g>
-              <g class="plot-callout plot-callout-yellow" transform="translate(410 180)">
-                <rect class="plot-callout-bg" width="142" height="30" rx="9" />
-                <text x="14" y="20">compare f<tspan baseline-shift="super" font-size="8">*</tspan> vs f</text>
+              <g class="inverse-density-student">
+                <ellipse cx="724" cy="270" rx="124" ry="58" transform="rotate(8 724 270)" />
+                <ellipse cx="724" cy="270" rx="82" ry="38" transform="rotate(8 724 270)" />
+                <ellipse cx="724" cy="270" rx="42" ry="20" transform="rotate(8 724 270)" />
               </g>
-              <g class="plot-callout plot-callout-green" transform="translate(642 50)">
-                <rect class="plot-callout-bg" width="151" height="27" rx="8" />
-                <text x="14" y="18">target distribution p<tspan baseline-shift="super" font-size="8">*</tspan></text>
+              <g class="inverse-target-particles">
+                <circle cx="680" cy="130" r="7" />
+                <circle cx="712" cy="102" r="7" />
+                <circle cx="746" cy="146" r="7" />
+                <circle cx="778" cy="119" r="7" />
+                <circle cx="716" cy="153" r="7" />
+                <circle cx="762" cy="94" r="7" />
               </g>
-              <g class="plot-callout plot-callout-orange" transform="translate(621 310)">
-                <rect class="plot-callout-bg" width="151" height="27" rx="8" />
-                <text x="14" y="18">student distribution p<tspan baseline-shift="sub" font-size="8">&theta;</tspan></text>
+              <g class="inverse-student-particles">
+                <circle cx="680" cy="272" r="7" />
+                <circle cx="713" cy="247" r="7" />
+                <circle cx="748" cy="288" r="7" />
+                <circle cx="782" cy="263" r="7" />
+                <circle cx="718" cy="300" r="7" />
+                <circle cx="758" cy="230" r="7" />
               </g>
-            </g>
-          </svg>
+              <g class="inverse-terminal-particles">
+                <circle cx="95" cy="198" r="7" />
+                <circle cx="126" cy="174" r="7" />
+                <circle cx="157" cy="209" r="7" />
+                <circle cx="137" cy="237" r="7" />
+                <circle cx="106" cy="229" r="7" />
+              </g>
+              <g class="inverse-model-paths">
+                <path class="inverse-teacher-path" d="M155 185 C284 72 470 75 617 105 C680 118 724 118 766 122" />
+                <path class="inverse-fake-path" d="M155 224 C296 309 472 319 622 288 C685 274 728 270 770 267" />
+                <path id="inverseTeacherTrace" class="inverse-motion-path" d="M155 185 C284 72 470 75 617 105 C680 118 724 118 787 123" />
+                <path id="inverseFakeTrace" class="inverse-motion-path" d="M155 224 C296 309 472 319 622 288 C685 274 728 270 790 266" />
+                <path class="inverse-arrow-head inverse-teacher-arrow-head" d="M0 0 L-21 -11.5 L-21 11.5 Z" transform="translate(787 123) rotate(6)" />
+                <path class="inverse-arrow-head inverse-fake-arrow-head" d="M0 0 L-21 -11.5 L-21 11.5 Z" transform="translate(790 266) rotate(-4)" />
+                <circle class="inverse-moving-dot inverse-moving-teacher" r="7">
+                  <animateMotion dur="6.4s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#inverseTeacherTrace" />
+                  </animateMotion>
+                </circle>
+                <circle class="inverse-moving-dot inverse-moving-fake" r="7">
+                  <animateMotion dur="6.4s" begin="0.35s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#inverseFakeTrace" />
+                  </animateMotion>
+                </circle>
+              </g>
+              <g class="inverse-gap-lines">
+                <path d="M298 108 C328 150 331 239 305 285" />
+                <path d="M461 87 C511 145 516 247 467 304" />
+                <path d="M624 106 C669 151 672 241 629 287" />
+              </g>
+              <g class="inverse-path-dots inverse-teacher-dots">
+                <circle cx="298" cy="108" r="6" />
+                <circle cx="461" cy="87" r="6" />
+                <circle cx="624" cy="106" r="6" />
+              </g>
+              <g class="inverse-path-dots inverse-fake-dots">
+                <circle cx="305" cy="285" r="6" />
+                <circle cx="467" cy="304" r="6" />
+                <circle cx="629" cy="287" r="6" />
+              </g>
+              <g class="inverse-contrast-callouts" aria-hidden="true">
+                <g class="plot-callout plot-callout-blue" transform="translate(339 48)">
+                  <rect class="plot-callout-bg" width="102" height="27" rx="8" />
+                  <text x="14" y="18">teacher f<tspan baseline-shift="super" font-size="8">*</tspan></text>
+                </g>
+                <g class="plot-callout plot-callout-orange" transform="translate(351 312)">
+                  <rect class="plot-callout-bg" width="73" height="27" rx="8" />
+                  <text x="14" y="18">fake f</text>
+                </g>
+                <g class="plot-callout plot-callout-yellow" transform="translate(410 180)">
+                  <rect class="plot-callout-bg" width="142" height="30" rx="9" />
+                  <text x="14" y="20">compare f<tspan baseline-shift="super" font-size="8">*</tspan> vs f</text>
+                </g>
+                <g class="plot-callout plot-callout-green" transform="translate(642 50)">
+                  <rect class="plot-callout-bg" width="151" height="27" rx="8" />
+                  <text x="14" y="18">target distribution p<tspan baseline-shift="super" font-size="8">*</tspan></text>
+                </g>
+                <g class="plot-callout plot-callout-orange" transform="translate(621 310)">
+                  <rect class="plot-callout-bg" width="151" height="27" rx="8" />
+                  <text x="14" y="18">student distribution p<tspan baseline-shift="sub" font-size="8">&theta;</tspan></text>
+                </g>
+              </g>
+            </svg>
+          </div>
           <figcaption>
             The upper dashed path is the frozen teacher \(f^\star\), trained on the target
             distribution \(p^\star\). The lower dashed path is the fake model \(f\), retrained on
@@ -890,7 +963,7 @@
           distillation while remaining differentiable, well-defined for discrete diffusion
           processes, and sensitive to sequence-level structure. This is the role of IDLM.
         </p>
-        <figure class="language-transfer-map" aria-label="Visual intuition for moving inverse distillation from images to language">
+        <figure class="language-transfer-map" aria-label="Visual intuition for moving inverse distillation from images to language" data-animated>
           <div class="distillation-map-grid language-transfer-grid">
             <div class="distill-map-panel language-transfer-panel">
               <div class="distill-map-head">
@@ -901,17 +974,17 @@
                 role="img"
                 aria-label="An interpolated preview moves on a dashed line from a dog image to a cat image, cross-fading between the same two images to show a continuous pixel interpolation.">
                 <figure class="interp-endpoint interp-endpoint-dog">
-                  <img src="/Bio-page/static/homepage/blog/idlm-dog-interpolation.png?v=20260601-real-dog" alt="Realistic dog portrait endpoint">
+                  <img src="/Bio-page/static/homepage/blog/idlm-dog-interpolation-252.jpg?v=4c37632b86" width="252" height="252" alt="Realistic dog portrait endpoint" loading="lazy" decoding="async">
                 </figure>
                 <figure class="interp-endpoint interp-endpoint-cat">
-                  <img src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=20260529-cat-blocks" alt="Final tabby cat image from section 1.3">
+                  <img src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=1ae3655543" width="180" height="180" alt="Final tabby cat image from section 1.3" loading="lazy" decoding="async">
                 </figure>
                 <div class="interp-track" aria-hidden="true"></div>
                 <div class="interp-sample" aria-hidden="true">
                   <span class="interp-tether"></span>
                   <div class="interp-sample-frame">
-                    <img class="interp-sample-dog" src="/Bio-page/static/homepage/blog/idlm-dog-interpolation.png?v=20260601-real-dog" alt="">
-                    <img class="interp-sample-cat" src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=20260529-cat-blocks" alt="">
+                    <img class="interp-sample-dog" src="/Bio-page/static/homepage/blog/idlm-dog-interpolation-252.jpg?v=4c37632b86" width="252" height="252" alt="" loading="lazy" decoding="async">
+                    <img class="interp-sample-cat" src="/Bio-page/static/homepage/blog/idlm-cat-step-final.png?v=1ae3655543" width="180" height="180" alt="" loading="lazy" decoding="async">
                   </div>
                 </div>
                 <div class="interp-smooth-caption" aria-hidden="true">smooth</div>
@@ -1062,64 +1135,66 @@
           difference can flow back through the simplex vector to update \(G_\theta\). At sampling
           time, the model can still turn these probabilities into actual discrete tokens.
         </p>
-        <figure class="discrete-smoothness-map discrete-compact-map" aria-label="Visual intuition for simplex relaxation">
+        <figure class="discrete-smoothness-map discrete-compact-map" aria-label="Visual intuition for simplex relaxation" data-animated>
           <div class="discrete-map-grid discrete-single-grid">
             <div class="discrete-map-panel discrete-simplex-panel">
               <div class="distill-map-head">
                 <span>Simplex relaxation</span>
               </div>
-              <svg class="distill-svg discrete-svg" viewBox="0 0 760 220" role="img" aria-labelledby="simplex-relax-title simplex-relax-desc">
-                <title id="simplex-relax-title">The student generator outputs a probability vector on the simplex</title>
-                <desc id="simplex-relax-desc">A latent input goes through the student generator. Instead of sampling one token during training, the generator outputs a horizontal vector of token probabilities that sums to one, and the same vector appears as a point inside the probability simplex.</desc>
-                <rect class="distill-map-window" x="24" y="26" width="712" height="144" rx="22" />
-                <g class="simplex-pipeline" transform="translate(54 62)">
-                  <g class="simplex-input-node token-pill-row" transform="translate(0 20)">
-                    <rect class="discrete-token-pill token-pill-muted" width="70" height="38" rx="12" />
-                    <text x="35" y="25">&epsilon;</text>
-                  </g>
-                  <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(83 39)" />
-                  <g class="simplex-generator-node" transform="translate(138 8)">
-                    <rect width="86" height="62" rx="17" />
-                    <text class="simplex-generator-main" x="43" y="39">G<tspan baseline-shift="sub" font-size="12">&theta;</tspan></text>
-                  </g>
-                  <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(241 39)" />
-                  <g class="simplex-vector-card" transform="translate(294 6)">
-                    <rect width="222" height="66" rx="18" />
-                    <g class="simplex-prob-chip prob-chip-cat" transform="translate(16 16)">
-                      <rect width="58" height="34" rx="10" />
-                      <text x="29" y="14">cat</text>
-                      <text class="simplex-prob-value" x="29" y="29">0.16</text>
+              <div class="diagram-scroll" data-scroll-frame>
+                <svg class="distill-svg discrete-svg" viewBox="0 0 760 220" role="img" aria-labelledby="simplex-relax-title simplex-relax-desc">
+                  <title id="simplex-relax-title">The student generator outputs a probability vector on the simplex</title>
+                  <desc id="simplex-relax-desc">A latent input goes through the student generator. Instead of sampling one token during training, the generator outputs a horizontal vector of token probabilities that sums to one, and the same vector appears as a point inside the probability simplex.</desc>
+                  <rect class="distill-map-window" x="24" y="26" width="712" height="144" rx="22" />
+                  <g class="simplex-pipeline" transform="translate(54 62)">
+                    <g class="simplex-input-node token-pill-row" transform="translate(0 20)">
+                      <rect class="discrete-token-pill token-pill-muted" width="70" height="38" rx="12" />
+                      <text x="35" y="25">&epsilon;</text>
                     </g>
-                    <g class="simplex-prob-chip prob-chip-the" transform="translate(82 16)">
-                      <rect width="58" height="34" rx="10" />
-                      <text x="29" y="14">the</text>
-                      <text class="simplex-prob-value" x="29" y="29">0.68</text>
+                    <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(83 39)" />
+                    <g class="simplex-generator-node" transform="translate(138 8)">
+                      <rect width="86" height="62" rx="17" />
+                      <text class="simplex-generator-main" x="43" y="39">G<tspan baseline-shift="sub" font-size="12">&theta;</tspan></text>
                     </g>
-                    <g class="simplex-prob-chip prob-chip-mat" transform="translate(148 16)">
-                      <rect width="58" height="34" rx="10" />
-                      <text x="29" y="14">mat</text>
-                      <text class="simplex-prob-value" x="29" y="29">0.16</text>
+                    <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(241 39)" />
+                    <g class="simplex-vector-card" transform="translate(294 6)">
+                      <rect width="222" height="66" rx="18" />
+                      <g class="simplex-prob-chip prob-chip-cat" transform="translate(16 16)">
+                        <rect width="58" height="34" rx="10" />
+                        <text x="29" y="14">cat</text>
+                        <text class="simplex-prob-value" x="29" y="29">0.16</text>
+                      </g>
+                      <g class="simplex-prob-chip prob-chip-the" transform="translate(82 16)">
+                        <rect width="58" height="34" rx="10" />
+                        <text x="29" y="14">the</text>
+                        <text class="simplex-prob-value" x="29" y="29">0.68</text>
+                      </g>
+                      <g class="simplex-prob-chip prob-chip-mat" transform="translate(148 16)">
+                        <rect width="58" height="34" rx="10" />
+                        <text x="29" y="14">mat</text>
+                        <text class="simplex-prob-value" x="29" y="29">0.16</text>
+                      </g>
                     </g>
+                    <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(544 39)" />
                   </g>
-                  <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(544 39)" />
-                </g>
-                <g class="simplex-diagram simplex-inline-diagram" transform="translate(600 50)">
-                  <polygon class="soft-simplex-face" points="40,102 86,18 134,102" />
-                  <g class="simplex-corner" transform="translate(40 102)">
-                    <circle r="9" />
-                    <text x="0" y="28" text-anchor="middle">cat</text>
+                  <g class="simplex-diagram simplex-inline-diagram" transform="translate(600 50)">
+                    <polygon class="soft-simplex-face" points="40,102 86,18 134,102" />
+                    <g class="simplex-corner" transform="translate(40 102)">
+                      <circle r="9" />
+                      <text x="0" y="28" text-anchor="middle">cat</text>
+                    </g>
+                    <g class="simplex-corner" transform="translate(86 18)">
+                      <circle r="9" />
+                      <text x="0" y="-16" text-anchor="middle">the</text>
+                    </g>
+                    <g class="simplex-corner" transform="translate(134 102)">
+                      <circle r="9" />
+                      <text x="0" y="28" text-anchor="middle">mat</text>
+                    </g>
+                    <circle class="simplex-soft-state" cx="87" cy="58" r="8" />
                   </g>
-                  <g class="simplex-corner" transform="translate(86 18)">
-                    <circle r="9" />
-                    <text x="0" y="-16" text-anchor="middle">the</text>
-                  </g>
-                  <g class="simplex-corner" transform="translate(134 102)">
-                    <circle r="9" />
-                    <text x="0" y="28" text-anchor="middle">mat</text>
-                  </g>
-                  <circle class="simplex-soft-state" cx="87" cy="58" r="8" />
-                </g>
-              </svg>
+                </svg>
+              </div>
             </div>
           </div>
           <figcaption>
@@ -1145,116 +1220,118 @@
           the intermediate transitions, which is essential when the model must learn both what token
           should appear and how the reverse process should move toward it over time.
         </p>
-        <figure class="discrete-smoothness-map discrete-wide-map" aria-label="Visual intuition comparing masked diffusion and uniform diffusion relaxation">
+        <figure class="discrete-smoothness-map discrete-wide-map" aria-label="Visual intuition comparing masked diffusion and uniform diffusion relaxation" data-animated>
           <div class="discrete-map-grid discrete-single-grid">
             <div class="discrete-map-panel discrete-combined-panel">
               <div class="distill-map-head">
                 <span>Discrete relaxations</span>
               </div>
-              <svg class="distill-svg discrete-svg" viewBox="0 0 1180 330" role="img" aria-labelledby="combined-discrete-title combined-discrete-desc">
-                <title id="combined-discrete-title">Masked diffusion uses mask-only updates while uniform diffusion maps Gaussian logits through softmax</title>
-                <desc id="combined-discrete-desc">The left panel shows copied revealed tokens where teacher and fake outputs are equal, making the IDLM loss zero, while masked tokens keep the IDLM update. The right panel animates a Gaussian process point and the corresponding uniform process point on the simplex.</desc>
-                <rect class="distill-map-window" x="24" y="22" width="1132" height="296" rx="22" />
-                <line class="combined-divider" x1="590" y1="55" x2="590" y2="304" />
+              <div class="diagram-scroll" data-scroll-frame>
+                <svg class="distill-svg discrete-svg" viewBox="0 0 1180 330" role="img" aria-labelledby="combined-discrete-title combined-discrete-desc">
+                  <title id="combined-discrete-title">Masked diffusion uses mask-only updates while uniform diffusion maps Gaussian logits through softmax</title>
+                  <desc id="combined-discrete-desc">The left panel shows copied revealed tokens where teacher and fake outputs are equal, making the IDLM loss zero, while masked tokens keep the IDLM update. The right panel animates a Gaussian process point and the corresponding uniform process point on the simplex.</desc>
+                  <rect class="distill-map-window" x="24" y="22" width="1132" height="296" rx="22" />
+                  <line class="combined-divider" x1="590" y1="55" x2="590" y2="304" />
 
-                <g class="combined-mask-panel" transform="translate(57 56)">
-                  <text class="combined-panel-title" x="250" y="0">Masked diffusion</text>
-                  <g transform="translate(-43 36)">
-                    <g class="token-pill-row" transform="translate(86 10)">
-                      <rect class="discrete-token-pill token-pill-green" width="82" height="38" rx="13" />
-                      <text x="41" y="25">cat</text>
-                    </g>
-                    <path class="combined-solid-arrow-green" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(193 29)" />
-                    <rect class="combined-zero-highlight" x="246" y="4" width="254" height="50" rx="16" />
-                    <g class="token-pill-row" transform="translate(258 10)">
-                      <rect class="discrete-token-pill token-pill-green" width="86" height="38" rx="13" />
-                      <text x="43" y="25">cat</text>
-                    </g>
-                    <text class="combined-equals" x="373" y="35">=</text>
-                    <g class="token-pill-row" transform="translate(400 10)">
-                      <rect class="discrete-token-pill token-pill-green" width="86" height="38" rx="13" />
-                      <text x="43" y="25">cat</text>
-                    </g>
-                    <g class="discrete-summary-chip chip-green combined-zero-chip" transform="translate(246 70)">
-                      <rect width="254" height="44" rx="13" />
-                      <text class="zero-main" x="127" y="18">teacher = fake</text>
-                      <text class="zero-sub" x="127" y="35">IDLM loss = 0</text>
-                    </g>
-                  </g>
-                  <g transform="translate(-62 166)">
-                    <g class="token-pill-row" transform="translate(86 24)">
-                      <rect class="discrete-token-pill token-pill-mask" width="82" height="38" rx="13" />
-                      <text x="41" y="25">[MASK]</text>
-                    </g>
-                    <path class="combined-solid-arrow-orange" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(236 35) rotate(-10)" />
-                    <path class="combined-solid-arrow-orange combined-faint" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(236 51) rotate(10)" />
-                    <g class="token-pill-row" transform="translate(330 8)">
-                      <rect class="discrete-token-pill token-pill-blue" width="108" height="36" rx="12" />
-                      <text x="54" y="24">teacher</text>
-                    </g>
-                    <g class="token-pill-row" transform="translate(330 56)">
-                      <rect class="discrete-token-pill token-pill-orange" width="108" height="36" rx="12" />
-                      <text x="54" y="24">fake</text>
-                    </g>
-                    <path class="combined-bracket" d="M452 26 L472 26 L472 74 L452 74" />
-                    <text class="combined-update-label" x="486" y="55">update</text>
-                  </g>
-                </g>
-
-                <g class="combined-duo-panel" transform="translate(626 56)">
-                  <text class="combined-panel-title" x="250" y="0">Uniform diffusion</text>
-                  <g class="duo-gaussian-contours combined-gaussian" transform="translate(0 50)">
-                    <ellipse cx="76" cy="78" rx="76" ry="42" transform="rotate(-12 76 78)" />
-                    <ellipse cx="76" cy="78" rx="48" ry="26" transform="rotate(-12 76 78)" />
-                    <ellipse cx="76" cy="78" rx="24" ry="13" transform="rotate(-12 76 78)" />
-                  </g>
-                  <path id="combinedGaussianMotionPath" class="duo-gaussian-trace" d="M34 136 C56 101 86 78 119 88 C142 94 157 115 166 136" />
-                  <circle class="combined-motion-dot combined-motion-orange" cx="58" cy="104" r="8">
-                    <animate attributeName="cx" values="34;52;72;95;119;135;148;158;166;158;148;135;119;95;72;52" dur="4.8s" repeatCount="indefinite" />
-                    <animate attributeName="cy" values="136;112;95;86;88;95;106;120;136;120;106;95;88;86;95;112" dur="4.8s" repeatCount="indefinite" />
-                    <animate attributeName="r" values="7;9;7" dur="4.8s" repeatCount="indefinite" />
-                  </circle>
-                  <g class="discrete-summary-chip chip-orange" transform="translate(18 226)">
-                    <rect width="156" height="32" rx="11" />
-                    <text x="78" y="21">gaussian process</text>
-                  </g>
-
-                  <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(188 136)" />
-                  <g class="duo-softmax-node combined-softmax" transform="translate(228 104)">
-                    <rect width="116" height="64" rx="17" />
-                    <text class="duo-softmax-main" x="58" y="40">softmax</text>
-                  </g>
-                  <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(352 136)" />
-
-                  <g class="combined-simplex" transform="translate(372 24)">
-                    <g class="combined-simplex-geometry" transform="scale(0.86)">
-                      <polygon class="soft-simplex-face" points="20,180 100,28 180,180" />
-                      <g class="simplex-corner" transform="translate(20 180)">
-                        <circle r="8" />
-                        <text x="0" y="26" text-anchor="middle">cat</text>
+                  <g class="combined-mask-panel" transform="translate(57 56)">
+                    <text class="combined-panel-title" x="250" y="0">Masked diffusion</text>
+                    <g transform="translate(-43 36)">
+                      <g class="token-pill-row" transform="translate(86 10)">
+                        <rect class="discrete-token-pill token-pill-green" width="82" height="38" rx="13" />
+                        <text x="41" y="25">cat</text>
                       </g>
-                      <g class="simplex-corner" transform="translate(100 28)">
-                        <circle r="8" />
-                        <text x="0" y="-14" text-anchor="middle">the</text>
+                      <path class="combined-solid-arrow-green" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(193 29)" />
+                      <rect class="combined-zero-highlight" x="246" y="4" width="254" height="50" rx="16" />
+                      <g class="token-pill-row" transform="translate(258 10)">
+                        <rect class="discrete-token-pill token-pill-green" width="86" height="38" rx="13" />
+                        <text x="43" y="25">cat</text>
                       </g>
-                      <g class="simplex-corner" transform="translate(180 180)">
-                        <circle r="8" />
-                        <text x="0" y="26" text-anchor="middle">mat</text>
+                      <text class="combined-equals" x="373" y="35">=</text>
+                      <g class="token-pill-row" transform="translate(400 10)">
+                        <rect class="discrete-token-pill token-pill-green" width="86" height="38" rx="13" />
+                        <text x="43" y="25">cat</text>
                       </g>
-                      <path id="combinedSimplexMotionPath" class="duo-simplex-soft-path" d="M70 142 C88 114 112 104 132 114 C144 122 151 138 154 148" />
-                      <circle class="combined-motion-dot combined-motion-blue" cx="96" cy="121" r="8">
-                        <animate attributeName="cx" values="70;84;100;116;132;140;146;151;154;151;146;140;132;116;100;84" dur="4.8s" repeatCount="indefinite" />
-                        <animate attributeName="cy" values="142;124;114;110;114;121;130;140;148;140;130;121;114;110;114;124" dur="4.8s" repeatCount="indefinite" />
-                        <animate attributeName="r" values="7;9;7" dur="4.8s" repeatCount="indefinite" />
-                      </circle>
+                      <g class="discrete-summary-chip chip-green combined-zero-chip" transform="translate(246 70)">
+                        <rect width="254" height="44" rx="13" />
+                        <text class="zero-main" x="127" y="18">teacher = fake</text>
+                        <text class="zero-sub" x="127" y="35">IDLM loss = 0</text>
+                      </g>
                     </g>
-                    <g class="discrete-summary-chip chip-orange" transform="translate(8 202)">
+                    <g transform="translate(-62 166)">
+                      <g class="token-pill-row" transform="translate(86 24)">
+                        <rect class="discrete-token-pill token-pill-mask" width="82" height="38" rx="13" />
+                        <text x="41" y="25">[MASK]</text>
+                      </g>
+                      <path class="combined-solid-arrow-orange" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(236 35) rotate(-10)" />
+                      <path class="combined-solid-arrow-orange combined-faint" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(236 51) rotate(10)" />
+                      <g class="token-pill-row" transform="translate(330 8)">
+                        <rect class="discrete-token-pill token-pill-blue" width="108" height="36" rx="12" />
+                        <text x="54" y="24">teacher</text>
+                      </g>
+                      <g class="token-pill-row" transform="translate(330 56)">
+                        <rect class="discrete-token-pill token-pill-orange" width="108" height="36" rx="12" />
+                        <text x="54" y="24">fake</text>
+                      </g>
+                      <path class="combined-bracket" d="M452 26 L472 26 L472 74 L452 74" />
+                      <text class="combined-update-label" x="486" y="55">update</text>
+                    </g>
+                  </g>
+
+                  <g class="combined-duo-panel" transform="translate(626 56)">
+                    <text class="combined-panel-title" x="250" y="0">Uniform diffusion</text>
+                    <g class="duo-gaussian-contours combined-gaussian" transform="translate(0 50)">
+                      <ellipse cx="76" cy="78" rx="76" ry="42" transform="rotate(-12 76 78)" />
+                      <ellipse cx="76" cy="78" rx="48" ry="26" transform="rotate(-12 76 78)" />
+                      <ellipse cx="76" cy="78" rx="24" ry="13" transform="rotate(-12 76 78)" />
+                    </g>
+                    <path id="combinedGaussianMotionPath" class="duo-gaussian-trace" d="M34 136 C56 101 86 78 119 88 C142 94 157 115 166 136" />
+                    <circle class="combined-motion-dot combined-motion-orange" cx="58" cy="104" r="8">
+                      <animate attributeName="cx" values="34;52;72;95;119;135;148;158;166;158;148;135;119;95;72;52" dur="4.8s" repeatCount="indefinite" />
+                      <animate attributeName="cy" values="136;112;95;86;88;95;106;120;136;120;106;95;88;86;95;112" dur="4.8s" repeatCount="indefinite" />
+                      <animate attributeName="r" values="7;9;7" dur="4.8s" repeatCount="indefinite" />
+                    </circle>
+                    <g class="discrete-summary-chip chip-orange" transform="translate(18 226)">
                       <rect width="156" height="32" rx="11" />
-                      <text x="78" y="21">uniform process</text>
+                      <text x="78" y="21">gaussian process</text>
+                    </g>
+
+                    <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(188 136)" />
+                    <g class="duo-softmax-node combined-softmax" transform="translate(228 104)">
+                      <rect width="116" height="64" rx="17" />
+                      <text class="duo-softmax-main" x="58" y="40">softmax</text>
+                    </g>
+                    <path class="combined-solid-arrow-blue" d="M0 -3 L21 -3 L21 -9 L36 0 L21 9 L21 3 L0 3 Z" transform="translate(352 136)" />
+
+                    <g class="combined-simplex" transform="translate(372 24)">
+                      <g class="combined-simplex-geometry" transform="scale(0.86)">
+                        <polygon class="soft-simplex-face" points="20,180 100,28 180,180" />
+                        <g class="simplex-corner" transform="translate(20 180)">
+                          <circle r="8" />
+                          <text x="0" y="26" text-anchor="middle">cat</text>
+                        </g>
+                        <g class="simplex-corner" transform="translate(100 28)">
+                          <circle r="8" />
+                          <text x="0" y="-14" text-anchor="middle">the</text>
+                        </g>
+                        <g class="simplex-corner" transform="translate(180 180)">
+                          <circle r="8" />
+                          <text x="0" y="26" text-anchor="middle">mat</text>
+                        </g>
+                        <path id="combinedSimplexMotionPath" class="duo-simplex-soft-path" d="M70 142 C88 114 112 104 132 114 C144 122 151 138 154 148" />
+                        <circle class="combined-motion-dot combined-motion-blue" cx="96" cy="121" r="8">
+                          <animate attributeName="cx" values="70;84;100;116;132;140;146;151;154;151;146;140;132;116;100;84" dur="4.8s" repeatCount="indefinite" />
+                          <animate attributeName="cy" values="142;124;114;110;114;121;130;140;148;140;130;121;114;110;114;124" dur="4.8s" repeatCount="indefinite" />
+                          <animate attributeName="r" values="7;9;7" dur="4.8s" repeatCount="indefinite" />
+                        </circle>
+                      </g>
+                      <g class="discrete-summary-chip chip-orange" transform="translate(8 202)">
+                        <rect width="156" height="32" rx="11" />
+                        <text x="78" y="21">uniform process</text>
+                      </g>
                     </g>
                   </g>
-                </g>
-              </svg>
+                </svg>
+              </div>
             </div>
           </div>
           <figcaption>
@@ -1302,74 +1379,76 @@
             \right].
           \]
         </div>
-        <figure class="sequence-capacity-map distillation-map" aria-label="Two-dimensional intuition for sequence-level latent mixtures">
+        <figure class="sequence-capacity-map distillation-map" aria-label="Two-dimensional intuition for sequence-level latent mixtures" data-animated>
           <div class="distillation-map-grid sequence-capacity-grid">
             <div class="distill-map-panel sequence-capacity-panel">
-              <svg class="distill-svg sequence-capacity-svg" viewBox="0 0 900 330" role="img" aria-labelledby="latent-sequence-title latent-sequence-desc">
-                <title id="latent-sequence-title">Latent samples map to generated word sequences</title>
-                <desc id="latent-sequence-desc">Several latent variables are sampled from a latent prior. The generator maps each latent variable to one complete generated sequence, shown as rows of word tokens.</desc>
-                <defs>
-                  <radialGradient id="latentBasinGreen" cx="50%" cy="50%" r="58%">
-                    <stop offset="0%" stop-color="#b5f07c" stop-opacity="0.42" />
-                    <stop offset="100%" stop-color="#b5f07c" stop-opacity="0.04" />
-                  </radialGradient>
-                  <radialGradient id="latentBasinBlue" cx="50%" cy="50%" r="58%">
-                    <stop offset="0%" stop-color="#6ee8ff" stop-opacity="0.38" />
-                    <stop offset="100%" stop-color="#6ee8ff" stop-opacity="0.04" />
-                  </radialGradient>
-                  <radialGradient id="latentBasinPurple" cx="50%" cy="50%" r="58%">
-                    <stop offset="0%" stop-color="#b86bff" stop-opacity="0.36" />
-                    <stop offset="100%" stop-color="#b86bff" stop-opacity="0.04" />
-                  </radialGradient>
-                </defs>
-                <rect class="distill-map-window" x="24" y="24" width="852" height="278" rx="22" />
-                <g class="sequence-latent-basins">
-                  <ellipse class="latent-basin-green" cx="154" cy="173" rx="108" ry="118" transform="rotate(-12 154 173)" />
-                  <ellipse class="latent-basin-blue" cx="154" cy="173" rx="72" ry="78" transform="rotate(-12 154 173)" />
-                  <ellipse class="latent-basin-purple" cx="154" cy="173" rx="38" ry="42" transform="rotate(-12 154 173)" />
-                </g>
-                <text class="sequence-prior-label" x="154" y="41">p<tspan baseline-shift="sub" font-size="14">&#8496;</tspan></text>
-                <g class="latent-hub sequence-latent-points">
-                  <g transform="translate(128 100)">
-                    <circle r="12" />
-                    <text y="4">&epsilon;<tspan baseline-shift="sub" font-size="8">1</tspan></text>
+              <div class="diagram-scroll" data-scroll-frame>
+                <svg class="distill-svg sequence-capacity-svg" viewBox="0 0 900 330" role="img" aria-labelledby="latent-sequence-title latent-sequence-desc">
+                  <title id="latent-sequence-title">Latent samples map to generated word sequences</title>
+                  <desc id="latent-sequence-desc">Several latent variables are sampled from a latent prior. The generator maps each latent variable to one complete generated sequence, shown as rows of word tokens.</desc>
+                  <defs>
+                    <radialGradient id="latentBasinGreen" cx="50%" cy="50%" r="58%">
+                      <stop class="stop-aqua" offset="0%" stop-opacity="0.42" />
+                      <stop class="stop-aqua" offset="100%" stop-opacity="0.04" />
+                    </radialGradient>
+                    <radialGradient id="latentBasinBlue" cx="50%" cy="50%" r="58%">
+                      <stop class="stop-blue" offset="0%" stop-opacity="0.38" />
+                      <stop class="stop-blue" offset="100%" stop-opacity="0.04" />
+                    </radialGradient>
+                    <radialGradient id="latentBasinOrange" cx="50%" cy="50%" r="58%">
+                      <stop class="stop-orange" offset="0%" stop-opacity="0.36" />
+                      <stop class="stop-orange" offset="100%" stop-opacity="0.04" />
+                    </radialGradient>
+                  </defs>
+                  <rect class="distill-map-window" x="24" y="24" width="852" height="278" rx="22" />
+                  <g class="sequence-latent-basins">
+                    <ellipse class="latent-basin-green" cx="154" cy="173" rx="108" ry="118" transform="rotate(-12 154 173)" />
+                    <ellipse class="latent-basin-blue" cx="154" cy="173" rx="72" ry="78" transform="rotate(-12 154 173)" />
+                    <ellipse class="latent-basin-orange" cx="154" cy="173" rx="38" ry="42" transform="rotate(-12 154 173)" />
                   </g>
-                  <g transform="translate(190 175)">
-                    <circle r="12" />
-                    <text y="4">&epsilon;<tspan baseline-shift="sub" font-size="8">2</tspan></text>
+                  <text class="sequence-prior-label" x="154" y="41">p<tspan baseline-shift="sub" font-size="14">&#8496;</tspan></text>
+                  <g class="latent-hub sequence-latent-points">
+                    <g transform="translate(128 100)">
+                      <circle r="12" />
+                      <text y="4">&epsilon;<tspan baseline-shift="sub" font-size="8">1</tspan></text>
+                    </g>
+                    <g transform="translate(190 175)">
+                      <circle r="12" />
+                      <text y="4">&epsilon;<tspan baseline-shift="sub" font-size="8">2</tspan></text>
+                    </g>
+                    <g transform="translate(120 244)">
+                      <circle r="12" />
+                      <text y="4">&epsilon;<tspan baseline-shift="sub" font-size="8">3</tspan></text>
+                    </g>
                   </g>
-                  <g transform="translate(120 244)">
-                    <circle r="12" />
-                    <text y="4">&epsilon;<tspan baseline-shift="sub" font-size="8">3</tspan></text>
+                  <g class="latent-rays sequence-latent-rays">
+                    <path d="M142 100 L520 96" />
+                    <path d="M204 175 L520 172" />
+                    <path d="M134 244 L520 248" />
+                    <path class="sequence-latent-arrow-head sequence-latent-arrow-green" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(536 96) rotate(-0.6)" />
+                    <path class="sequence-latent-arrow-head sequence-latent-arrow-blue" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(536 172) rotate(-0.5)" />
+                    <path class="sequence-latent-arrow-head sequence-latent-arrow-orange" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(536 248) rotate(0.6)" />
                   </g>
-                </g>
-                <g class="latent-rays sequence-latent-rays">
-                  <path d="M142 100 L520 96" />
-                  <path d="M204 175 L520 172" />
-                  <path d="M134 244 L520 248" />
-                  <path class="sequence-latent-arrow-head sequence-latent-arrow-green" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(536 96) rotate(-0.6)" />
-                  <path class="sequence-latent-arrow-head sequence-latent-arrow-blue" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(536 172) rotate(-0.5)" />
-                  <path class="sequence-latent-arrow-head sequence-latent-arrow-purple" d="M0 0 L-18 -10 L-18 10 Z" transform="translate(536 248) rotate(0.6)" />
-                </g>
-                <g class="sequence-atom-stack" transform="translate(552 60)">
-                  <g class="sequence-atom-row atom-green" transform="translate(0 0)">
-                    <line class="sequence-sentence-track" x1="0" y1="42" x2="278" y2="42" />
-                    <circle class="sequence-sentence-anchor" cx="0" cy="42" r="4" />
-                    <text class="sequence-sentence-text" x="28" y="31">Cats are cute.</text>
+                  <g class="sequence-atom-stack" transform="translate(552 60)">
+                    <g class="sequence-atom-row atom-green" transform="translate(0 0)">
+                      <line class="sequence-sentence-track" x1="0" y1="42" x2="278" y2="42" />
+                      <circle class="sequence-sentence-anchor" cx="0" cy="42" r="4" />
+                      <text class="sequence-sentence-text" x="28" y="31">Cats are cute.</text>
+                    </g>
+                    <g class="sequence-atom-row atom-blue" transform="translate(0 76)">
+                      <line class="sequence-sentence-track" x1="0" y1="42" x2="278" y2="42" />
+                      <circle class="sequence-sentence-anchor" cx="0" cy="42" r="4" />
+                      <text class="sequence-sentence-text" x="28" y="31">Penguins wear pajamas.</text>
+                    </g>
+                    <g class="sequence-atom-row atom-orange" transform="translate(0 152)">
+                      <line class="sequence-sentence-track" x1="0" y1="42" x2="278" y2="42" />
+                      <circle class="sequence-sentence-anchor" cx="0" cy="42" r="4" />
+                      <text class="sequence-sentence-text" x="28" y="31">The model writes text.</text>
+                    </g>
                   </g>
-                  <g class="sequence-atom-row atom-blue" transform="translate(0 76)">
-                    <line class="sequence-sentence-track" x1="0" y1="42" x2="278" y2="42" />
-                    <circle class="sequence-sentence-anchor" cx="0" cy="42" r="4" />
-                    <text class="sequence-sentence-text" x="28" y="31">Penguins wear pajamas.</text>
-                  </g>
-                  <g class="sequence-atom-row atom-purple" transform="translate(0 152)">
-                    <line class="sequence-sentence-track" x1="0" y1="42" x2="278" y2="42" />
-                    <circle class="sequence-sentence-anchor" cx="0" cy="42" r="4" />
-                    <text class="sequence-sentence-text" x="28" y="31">The model writes text.</text>
-                  </g>
-                </g>
-                <text class="sequence-output-label" x="688" y="292">generated sequences</text>
-              </svg>
+                  <text class="sequence-output-label" x="688" y="292">generated sequences</text>
+                </svg>
+              </div>
             </div>
           </div>
           <figcaption>
@@ -1510,7 +1589,7 @@
               <span>Algorithm 1</span>
               <strong>IDLM Training</strong>
             </div>
-            <pre class="algorithm-code" aria-label="IDLM training pseudocode"><code><span class="alg-key">Algorithm</span> Train-IDLM(<span class="alg-teacher">f_star</span>, <span class="alg-fake">f</span>, <span class="alg-student">G_theta</span>, data)
+            <pre class="algorithm-code" data-scroll-frame aria-label="IDLM training pseudocode"><code><span class="alg-key">Algorithm</span> Train-IDLM(<span class="alg-teacher">f_star</span>, <span class="alg-fake">f</span>, <span class="alg-student">G_theta</span>, data)
 <span class="alg-comment">// f_star is frozen; f and G_theta are optimized.</span>
 <span class="alg-key">repeat</span>
     x0 <span class="alg-op">&larr;</span> sample(data)              <span class="alg-comment">// clean sequence</span>
@@ -1533,7 +1612,7 @@
               <span>Algorithm 2</span>
               <strong>Few-step Sampling</strong>
             </div>
-            <pre class="algorithm-code" aria-label="IDLM sampling pseudocode"><code><span class="alg-key">Algorithm</span> Sample-IDLM(<span class="alg-student">G_theta</span>, process, K)
+            <pre class="algorithm-code" data-scroll-frame aria-label="IDLM sampling pseudocode"><code><span class="alg-key">Algorithm</span> Sample-IDLM(<span class="alg-student">G_theta</span>, process, K)
 <span class="alg-comment">// A short grid replaces the long teacher chain.</span>
 tau_K, ..., tau_0 <span class="alg-op">&larr;</span> reverse_grid(K)
 x_k <span class="alg-op">&larr;</span> terminal_noise(process)
@@ -1557,7 +1636,7 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
           and the sampling algorithm then reuses the same reverse process on a much shorter grid.
         </p>
         <figure class="blog-figure">
-          <img src="/Bio-page/static/homepage/blog/idlm-method.png" alt="Current arXiv IDLM training loop with generator, teacher, and fake model">
+          <img src="/Bio-page/static/homepage/blog/idlm-method.png?v=a9498154be" width="2328" height="1092" alt="Current arXiv IDLM training loop with generator, teacher, and fake model" loading="lazy" decoding="async">
           <figcaption>IDLM training loop. The student proposal is scored by the frozen teacher and the auxiliary fake denoiser; the difference between these losses defines the generator update.</figcaption>
         </figure>
       </section>
@@ -1596,7 +1675,7 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
               </div>
               <p><b>Prompt.</b> A baseball coach buys \(9\) baseballs for &#36;3 each, and a basketball coach buys \(8\) basketballs for &#36;14 each. How much more did the basketball coach spend?</p>
               <span class="tinygsm-code-label">Generated program</span>
-              <pre><code><span class="py-kw">def</span> <span class="py-fn">simple_math_problem</span>() <span class="py-op">-&gt;</span> <span class="py-type">int</span>:
+              <pre data-scroll-frame><code><span class="py-kw">def</span> <span class="py-fn">simple_math_problem</span>() <span class="py-op">-&gt;</span> <span class="py-type">int</span>:
     <span class="py-name">baseball_cost</span> <span class="py-op">=</span> <span class="py-num">9</span> <span class="py-op">*</span> <span class="py-num">3</span>
     <span class="py-name">basketball_cost</span> <span class="py-op">=</span> <span class="py-num">8</span> <span class="py-op">*</span> <span class="py-num">14</span>
     <span class="py-name">difference</span> <span class="py-op">=</span> <span class="py-name">basketball_cost</span> <span class="py-op">-</span> <span class="py-name">baseball_cost</span>
@@ -1610,7 +1689,7 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
               </div>
               <p><b>Prompt.</b> The red car is \(40\%\) cheaper than the blue car. The price of the blue car is &#36;100. How much do both cars cost?</p>
               <span class="tinygsm-code-label">Generated program</span>
-              <pre><code><span class="py-kw">def</span> <span class="py-fn">simple_math_problem</span>() <span class="py-op">-&gt;</span> <span class="py-type">int</span>:
+              <pre data-scroll-frame><code><span class="py-kw">def</span> <span class="py-fn">simple_math_problem</span>() <span class="py-op">-&gt;</span> <span class="py-type">int</span>:
     <span class="py-name">blue_car</span> <span class="py-op">=</span> <span class="py-num">100</span>
     <span class="py-name">red_car</span> <span class="py-op">=</span> <span class="py-name">blue_car</span> <span class="py-op">*</span> <span class="py-num">0.60</span>
     <span class="py-name">total_cost</span> <span class="py-op">=</span> <span class="py-name">blue_car</span> <span class="py-op">+</span> <span class="py-name">red_car</span>
@@ -1628,7 +1707,7 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
                 <span class="gsm8k-key-student">IDLM student</span>
               </div>
             </div>
-            <div class="gsm8k-plot" aria-label="Accuracy histogram with a zoomed 16 to 22 percent scale">
+            <div class="gsm8k-plot" data-scroll-frame aria-label="Accuracy histogram with a zoomed 16 to 22 percent scale">
               <div class="gsm8k-y-axis" aria-hidden="true">
                 <span>22%</span>
                 <span>20%</span>
@@ -1753,7 +1832,7 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
                 <div class="owt-panel-head">
                   <span>Masked Diffusion</span>
                 </div>
-                <div class="owt-plot">
+                <div class="owt-plot" data-scroll-frame>
                   <div class="owt-y-axis" aria-hidden="true">
                     <strong class="owt-y-label">GenPPL ↓</strong>
                     <span>50</span>
@@ -1792,7 +1871,7 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
                 <div class="owt-panel-head">
                   <span>Uniform Diffusion</span>
                 </div>
-                <div class="owt-plot">
+                <div class="owt-plot" data-scroll-frame>
                   <div class="owt-y-axis" aria-hidden="true">
                     <strong class="owt-y-label">GenPPL ↓</strong>
                     <span>80</span>
@@ -1857,7 +1936,7 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
             high-entropy region.
           </p>
           <figure class="blog-figure">
-            <img src="/Bio-page/static/homepage/blog/idlm-owt-frontier.png" alt="Current arXiv GenPPL and entropy tradeoff plot on OpenWebText">
+            <img src="/Bio-page/static/homepage/blog/idlm-owt-frontier.png?v=cf8c2e31c4" width="1765" height="1045" alt="Current arXiv GenPPL and entropy tradeoff plot on OpenWebText" loading="lazy" decoding="async">
             <figcaption>OpenWebText GenPPL-entropy frontier. Each point is annotated by Method / Sampling steps.</figcaption>
           </figure>
         </section>
@@ -1883,11 +1962,8 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
       <section id="bibtex" class="blog-section">
         <h2>6. BibTeX</h2>
         <div class="bibtex-panel">
-          <button class="bibtex-copy" type="button" data-copy-target="idlm-bibtex" aria-label="Copy BibTeX entry" title="Copy BibTeX">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="12" rx="2"></rect>
-              <path d="M4 16V6a2 2 0 0 1 2-2h10"></path>
-            </svg>
+          <button class="bibtex-copy" type="button" data-copy-target="idlm-bibtex" aria-label="Copy BibTeX entry">
+            <svg class="icon icon--copy bibtex-copy__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="icon icon--check bibtex-copy__done" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span data-copy-label>Copy</span>
           </button>
           <pre id="idlm-bibtex" class="algorithm-code bibtex-code"><code>@article{li2026idlm,
   title={IDLM: Inverse-distilled Diffusion Language Models},
@@ -1898,51 +1974,54 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
         </div>
       </section>
     </article>
+
   </main>
-  <script>
-    const copyBibtex = async (text) => {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
 
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-    };
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>&copy; 2026 David Li</p>
+      <ul class="site-footer__links" aria-label="Profiles">
 
-    document.querySelectorAll('.bibtex-copy').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const target = document.getElementById(button.dataset.copyTarget);
-        if (!target) return;
-        const text = target.textContent.trim();
-        const defaultLabel = 'Copy BibTeX entry';
-        try {
-          await copyBibtex(text);
-          button.classList.add('is-copied');
-          button.setAttribute('aria-label', 'Copied BibTeX entry');
-          button.setAttribute('title', 'Copied');
-          window.setTimeout(() => {
-            button.classList.remove('is-copied');
-            button.setAttribute('aria-label', defaultLabel);
-            button.setAttribute('title', 'Copy BibTeX');
-          }, 1600);
-        } catch (error) {
-          button.setAttribute('aria-label', 'Copy failed');
-          button.setAttribute('title', 'Copy failed');
-          window.setTimeout(() => {
-            button.setAttribute('aria-label', defaultLabel);
-            button.setAttribute('title', 'Copy BibTeX');
-          }, 1800);
-        }
-      });
-    });
-  </script>
+          <li>
+            <a class="icon-button" href="mailto:David.Li@mbzuai.ac.ae" aria-label="Email" title="Email">
+              <svg class="icon icon--mail" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://scholar.google.com/citations?hl=en&amp;user=L88Qc4YAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" title="Google Scholar">
+              <svg class="icon icon--scholar" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m3 8.5 9-4 9 4-9 4-9-4Z"/><path d="M7 11v4.5c1.9 1.4 8.1 1.4 10 0V11"/><path d="M20 9v5"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://www.linkedin.com/in/david-li-ab07b332b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+              <svg class="icon icon--linkedin" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://x.com/LiDavid2002" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+              <svg class="icon icon--x icon--filled" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://t.me/LiSearch" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+              <svg class="icon icon--telegram" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://www.youtube.com/@davidli2272" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+              <svg class="icon icon--youtube" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.2 5 2.8-5 2.8V9.2Z"/></svg>
+            </a>
+          </li>
+
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/Bio-page/static/homepage/site.js?v=0180b9b1e5" defer></script>
 </body>
 </html>

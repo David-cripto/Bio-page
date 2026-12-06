@@ -1,108 +1,145 @@
-
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-default-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="David Li - blog">
   <title>Blog | David Li</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="/Bio-page/static/homepage/favicon-32.png?v=20260530-balanced-hero">
-  <link rel="icon" type="image/png" sizes="192x192" href="/Bio-page/static/homepage/favicon-192.png?v=20260530-balanced-hero">
-  <link rel="apple-touch-icon" sizes="180x180" href="/Bio-page/static/homepage/apple-touch-icon.png?v=20260530-balanced-hero">
+  <meta name="description" content="Blog posts by David Li.">
+  <meta name="author" content="David Li">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7fb">
+  <script>
+    // Pick the theme before the first paint: saved choice, else the site default.
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem("theme"); } catch (error) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = root.getAttribute("data-default-theme");
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+      }
+      root.setAttribute("data-theme", theme);
+      root.classList.add("js");
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#f6f7fb" : "#080c18");
+    })();
+  </script>
+
+  <link rel="canonical" href="https://david-cripto.github.io/Bio-page/blog/">
+  <meta property="og:site_name" content="David Li">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blog | David Li">
+  <meta property="og:description" content="Blog posts by David Li.">
+  <meta property="og:url" content="https://david-cripto.github.io/Bio-page/blog/">
+  <meta property="og:image" content="https://david-cripto.github.io/Bio-page/static/homepage/profile-400.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/Bio-page/static/homepage/favicon-32.png?v=be8c57cfc3">
+  <link rel="icon" type="image/png" sizes="192x192" href="/Bio-page/static/homepage/favicon-192.png?v=6bd138c0a1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/Bio-page/static/homepage/apple-touch-icon.png?v=51bc86a266">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/Bio-page/static/homepage/concept.css?v=20260606-section-heading-size">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/Bio-page/static/homepage/site.css?v=28380ec9bf">
+
 </head>
 <body>
-  <div class="layout">
-    <aside class="identity-panel">
-      <div class="portrait">
-        <img src="/Bio-page/static/homepage/profile.png" alt="David Li">
-      </div>
-      <div class="identity-copy">
-        <h1>David Li</h1>
-        <p>PhD Student @ MBZUAI</p>
-      </div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-      <div class="advisor-list">
-        <span>Supervisors</span>
-
-          <a href="https://mbzuai.ac.ae/study/faculty/professor-eric-moulines/" target="_blank" rel="noopener noreferrer">Eric Moulines</a>
-
-          <a href="https://mbzuai.ac.ae/study/faculty/maxim-panov/" target="_blank" rel="noopener noreferrer">Maxim Panov</a>
-
-          <a href="https://akorotin.netlify.app/" target="_blank" rel="noopener noreferrer">Alexander Korotin</a>
-
-      </div>
-
-      <div class="rail-links">
-        <a href="mailto:David.Li@mbzuai.ac.ae" aria-label="Email" title="Email">
-          <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 6h16v12H4z"/>
-            <path d="m4 7 8 6 8-6"/>
-          </svg>
-        </a>
-        <a href="https://scholar.google.com/citations?hl=en&amp;user=L88Qc4YAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="Scholar" title="Scholar">
-          <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m3 8.5 9-4 9 4-9 4-9-4Z"/>
-            <path d="M7 11v4.5c1.9 1.4 8.1 1.4 10 0V11"/>
-            <path d="M20 9v5"/>
-          </svg>
-        </a>
-        <a href="https://www.linkedin.com/in/david-li-ab07b332b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
-          <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 9h4v12H5z"/>
-            <path d="M5 4.8h4v3.5H5z"/>
-            <path d="M13 9h4v1.7c.7-1.1 1.8-1.9 3.3-1.9 2.1 0 3.7 1.6 3.7 4.9V21h-4v-6.6c0-1.3-.6-2-1.6-2-1.1 0-1.4.8-1.4 2V21h-4V9Z"/>
-          </svg>
-        </a>
-        <a href="https://x.com/LiDavid2002" target="_blank" rel="noopener noreferrer" aria-label="Twitter" title="Twitter">
-          <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M22 5.8c-.8.4-1.6.7-2.5.8.9-.5 1.6-1.3 1.9-2.3-.8.5-1.8.9-2.8 1.1A4.2 4.2 0 0 0 11.4 9c0 .3 0 .7.1 1A12 12 0 0 1 3.1 4.7a4.2 4.2 0 0 0 1.3 5.6c-.7 0-1.4-.2-2-.5v.1a4.2 4.2 0 0 0 3.4 4.1c-.6.2-1.3.2-1.9.1a4.2 4.2 0 0 0 3.9 2.9A8.5 8.5 0 0 1 2 18.6a12 12 0 0 0 6.5 1.9c7.8 0 12-6.4 12-12v-.5c.9-.6 1.6-1.3 2.1-2.2Z"/>
-          </svg>
-        </a>
-        <a href="https://t.me/LiSearch" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
-          <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m21 4-3.2 17-5.4-4.4-3 3-1.1-6.2L3 11.5 21 4Z"/>
-            <path d="m8.3 13.4 8.9-5.7-5.8 8.9"/>
-          </svg>
-        </a>
-        <a href="https://www.youtube.com/@davidli2272" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
-          <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3.5 8.8c.2-1.2 1.1-2.1 2.3-2.3 2.1-.3 10.3-.3 12.4 0 1.2.2 2.1 1.1 2.3 2.3.3 1.8.3 4.6 0 6.4-.2 1.2-1.1 2.1-2.3 2.3-2.1.3-10.3.3-12.4 0-1.2-.2-2.1-1.1-2.3-2.3-.3-1.8-.3-4.6 0-6.4Z"/>
-            <path d="m10 9 5 3-5 3V9Z"/>
-          </svg>
-        </a>
-      </div>
-    </aside>
-
-    <main class="content">
-      <nav class="top-nav" aria-label="Research page navigation">
-        <a href="/Bio-page/">Home</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/Bio-page/">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span>David Li</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav__home" href="/Bio-page/">Home</a>
         <a href="/Bio-page/publications/">Publications</a>
         <a href="/Bio-page/blog/" aria-current="page">Blog</a>
       </nav>
+      <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon icon--sun theme-toggle__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon icon--moon theme-toggle__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
 
-      <section class="blog-index" aria-labelledby="blog-index-title">
-        <div class="section-title blog-index-title">
-          <h1 id="blog-index-title">Blog</h1>
-        </div>
+  <main id="main" class="page" tabindex="-1">
 
-        <div class="blog-post-list">
-          <a class="blog-post-card" href="/Bio-page/blog/idlm/">
-            <div class="blog-post-copy">
-              <span class="blog-post-kicker">ICML 2026</span>
-              <h2 aria-label="Few-step text generation with Inverse Distillation">
-                <span aria-hidden="true">Few-step text generation</span>
-                <span aria-hidden="true">with Inverse Distillation</span>
-              </h2>
-              <p>Inverse-distilled diffusion language models for fast parallel text generation.</p>
-            </div>
-          </a>
-        </div>
-      </section>
-    </main>
+  <header class="page-head">
+    <h1>Blog</h1>
+  </header>
+
+  <div class="post-list">
+
+
+<a class="post-card" href="/Bio-page/blog/idlm/">
+  <div class="post-card__media">
+    <img src="/Bio-page/static/homepage/blog/idlm-teaser.png?v=5ffc8efe63" width="1956" height="796" alt="Teaser comparing diffusion training with inverse distillation" loading="lazy" decoding="async">
   </div>
+  <div class="post-card__body">
+    <p class="post-card__meta">
+      <span class="badge">ICML 2026</span>
+      <time datetime="2026-05-29">May 29, 2026</time>
+    </p>
+    <h2 class="post-card__title">Few-step text generation with Inverse Distillation</h2>
+    <p class="post-card__text">Inverse-distilled diffusion language models for fast parallel text generation.</p>
+    <span class="post-card__cta">Read the post <svg class="icon icon--arrow-right" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+  </div>
+</a>
+
+
+  </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>&copy; 2026 David Li</p>
+      <ul class="site-footer__links" aria-label="Profiles">
+
+          <li>
+            <a class="icon-button" href="mailto:David.Li@mbzuai.ac.ae" aria-label="Email" title="Email">
+              <svg class="icon icon--mail" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://scholar.google.com/citations?hl=en&amp;user=L88Qc4YAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" title="Google Scholar">
+              <svg class="icon icon--scholar" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m3 8.5 9-4 9 4-9 4-9-4Z"/><path d="M7 11v4.5c1.9 1.4 8.1 1.4 10 0V11"/><path d="M20 9v5"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://www.linkedin.com/in/david-li-ab07b332b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+              <svg class="icon icon--linkedin" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://x.com/LiDavid2002" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+              <svg class="icon icon--x icon--filled" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://t.me/LiSearch" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+              <svg class="icon icon--telegram" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+            </a>
+          </li>
+
+          <li>
+            <a class="icon-button" href="https://www.youtube.com/@davidli2272" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+              <svg class="icon icon--youtube" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.2 5 2.8-5 2.8V9.2Z"/></svg>
+            </a>
+          </li>
+
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/Bio-page/static/homepage/site.js?v=0180b9b1e5" defer></script>
 </body>
 </html>

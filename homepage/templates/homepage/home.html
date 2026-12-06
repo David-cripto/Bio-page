@@ -1,0 +1,62 @@
+{% extends "homepage/base.html" %}
+{% load static homepage_extras %}
+
+{% block head %}
+  <script type="application/ld+json">{{ person_json_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__photo">
+      <img src="{% asset 'homepage/profile-400.jpg' %}" width="400" height="400" alt="Portrait of {{ profile.name }}">
+    </div>
+    <div class="hero__body">
+      <p class="eyebrow">{{ profile.role }} @ <a href="{{ profile.links.mbzuai }}" target="_blank" rel="noopener noreferrer">{{ profile.short_affiliation }}</a></p>
+      <h1 id="hero-title">{{ profile.name }}</h1>
+      <p class="hero__intro">{{ profile.intro }}</p>
+      <p class="hero__supervisors">
+        <span class="hero__label">Supervisors</span>
+        {% for supervisor in profile.supervisors %}<a href="{{ supervisor.url }}" target="_blank" rel="noopener noreferrer" title="{{ supervisor.title }}">{{ supervisor.name }}</a>{% if not forloop.last %}<span aria-hidden="true">·</span>{% endif %}{% endfor %}
+      </p>
+      <ul class="pill-list" aria-label="Contact and profiles">
+        {% for contact in profile.contacts %}
+          <li>
+            <a class="pill" href="{{ contact.url }}"{% if contact.icon != 'mail' %} target="_blank" rel="noopener noreferrer"{% endif %}>
+              {% icon contact.icon %}<span>{{ contact.label }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="highlights-title">
+    <div class="section__head">
+      <h2 id="highlights-title">Highlights</h2>
+      <a class="more-link" href="{% url 'publications' %}">All publications {% icon "arrow-right" %}</a>
+    </div>
+    <div class="card-grid">
+      {% for work in profile.selected_work %}
+        <a class="card card--link" href="{{ work.url }}" target="_blank" rel="noopener noreferrer">
+          <div class="card__top">
+            <span class="badge">{{ work.venue }}</span>
+            {% if work.award %}<span class="badge badge--award">{{ work.award }}</span>{% endif %}
+            {% icon "arrow-up-right" "card__arrow" %}
+          </div>
+          <h3 class="card__title">{{ work.title }}</h3>
+          <p class="card__text">{{ work.description }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if profile.posts %}
+    <section class="section" aria-labelledby="writing-title">
+      <div class="section__head">
+        <h2 id="writing-title">From the blog</h2>
+        <a class="more-link" href="{% url 'blog' %}">All posts {% icon "arrow-right" %}</a>
+      </div>
+      {% include "homepage/_post_card.html" with post=profile.posts.0 heading="h3" %}
+    </section>
+  {% endif %}
+{% endblock %}

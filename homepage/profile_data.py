@@ -1,4 +1,9 @@
 PROFILE = {
+    # Theme a first-time visitor sees: "dark", "light" or "system" (follow the
+    # visitor's OS setting). The header toggle always works and is remembered.
+    "default_theme": "light",
+    # Public address of the site, used for canonical and social-preview links.
+    "site_url": "https://david-cripto.github.io/Bio-page",
     "name": "David Li",
     "role": "PhD Student",
     "affiliation": "Mohamed bin Zayed University of Artificial Intelligence",
@@ -42,31 +47,37 @@ PROFILE = {
     "contacts": [
         {
             "label": "Email",
+            "icon": "mail",
             "value": "David.Li@mbzuai.ac.ae",
             "url": "mailto:David.Li@mbzuai.ac.ae",
         },
         {
             "label": "Google Scholar",
+            "icon": "scholar",
             "value": "L88Qc4YAAAAJ",
             "url": "https://scholar.google.com/citations?hl=en&user=L88Qc4YAAAAJ",
         },
         {
             "label": "LinkedIn",
+            "icon": "linkedin",
             "value": "david-li-ab07b332b",
             "url": "https://www.linkedin.com/in/david-li-ab07b332b/",
         },
         {
             "label": "X",
+            "icon": "x",
             "value": "@LiDavid2002",
             "url": "https://x.com/LiDavid2002",
         },
         {
             "label": "Telegram",
+            "icon": "telegram",
             "value": "LiSearch",
             "url": "https://t.me/LiSearch",
         },
         {
             "label": "YouTube",
+            "icon": "youtube",
             "value": "@davidli2272",
             "url": "https://www.youtube.com/@davidli2272",
         },
@@ -135,13 +146,16 @@ PROFILE = {
         {
             "title": "Universal Inverse Distillation for Matching Models with Real-Data Supervision",
             "description": "A universal inverse distillation framework that incorporates real data into matching-model distillation without GAN training.",
-            "venue": "ICLR 2026 (Oral)",
+            "venue": "ICLR 2026",
+            "award": "Oral",
             "url": "https://arxiv.org/abs/2509.22459",
         },
     ],
     "papers": [
         {
             "title": "Uncertainty Quantification for Large Language Diffusion Models",
+            "badge": "Preprint",
+            "kind": "preprint",
             "authors": "Artem Vazhentsev, Vladislav Smirnov, David Li, Maxim Panov, Timothy Baldwin, Artem Shelmanov",
             "venue": "arXiv preprint arXiv:2605.14570",
             "year": "2026",
@@ -151,6 +165,8 @@ PROFILE = {
         },
         {
             "title": "IDLM: Inverse-distilled Diffusion Language Models",
+            "badge": "ICML 2026",
+            "kind": "conference",
             "authors": "David Li*, Nikita Gushchin*, Dmitry Abulkhanov, Eric Moulines, Ivan Oseledets, Maxim Panov, Alexander Korotin",
             "venue": "The 43rd International Conference on Machine Learning (ICML 2026)",
             "year": "2026",
@@ -163,6 +179,8 @@ PROFILE = {
         },
         {
             "title": "One-Step Residual Shifting Diffusion for Image Super-Resolution via Distillation",
+            "badge": "ICML 2026",
+            "kind": "conference",
             "authors": "Daniil Selikhanovych*, David Li*, Aleksei Leonov*, Nikita Gushchin*, Sergei Kushneriuk, Alexander Filippov, Evgeny Burnaev, Iaroslav Koshelev, Alexander Korotin",
             "venue": "The 43rd International Conference on Machine Learning (ICML 2026)",
             "year": "2026",
@@ -172,6 +190,9 @@ PROFILE = {
         },
         {
             "title": "Universal Inverse Distillation for Matching Models with Real-Data Supervision (No GANs)",
+            "badge": "ICLR 2026",
+            "kind": "conference",
+            "award": "Oral",
             "authors": "Nikita Kornilov*, David Li*, Tikhon Mavrin*, Aleksei Leonov, Nikita Gushchin, Evgeny Burnaev, Iaroslav Koshelev, Alexander Korotin",
             "venue": "The 14th International Conference on Learning Representations (ICLR 2026, Oral)",
             "year": "2026",
@@ -182,6 +203,8 @@ PROFILE = {
         },
         {
             "title": "Diffusion and adversarial Schrodinger bridges via iterative proportional Markovian fitting",
+            "badge": "ICLR 2026",
+            "kind": "conference",
             "authors": "Sergei Kholkin*, Grigoriy Ksenofontov*, David Li*, Nikita Kornilov*, Nikita Gushchin*, Alexandra Suvorikova, Alexey Kroshnin, Evgeny Burnaev, Alexander Korotin",
             "venue": "The 14th International Conference on Learning Representations (ICLR 2026)",
             "year": "2026",
@@ -192,6 +215,9 @@ PROFILE = {
         },
         {
             "title": "Accelerating Diffusion Language Models via Inverse Distillation",
+            "badge": "ICLR 2026 Workshop",
+            "kind": "workshop",
+            "award": "Oral",
             "authors": "David Li*, Nikita Gushchin*, Dmitry Abulkhanov, Eric Moulines, Ivan Oseledets, Maxim Panov, Alexander Korotin",
             "venue": "ReALM-GEN Workshop at ICLR 2026 (Oral)",
             "year": "2026",
@@ -201,6 +227,8 @@ PROFILE = {
         },
         {
             "title": "Inverse-distilled Diffusion Language Models",
+            "badge": "ICLR 2026 Workshop",
+            "kind": "workshop",
             "authors": "David Li*, Nikita Gushchin*, Dmitry Abulkhanov, Eric Moulines, Ivan Oseledets, Maxim Panov, Alexander Korotin",
             "venue": "ICLR 2026 Workshop on Deep Generative Models in Machine Learning",
             "year": "2026",
@@ -210,6 +238,8 @@ PROFILE = {
         },
         {
             "title": "Inverse Bridge Matching Distillation",
+            "badge": "ICML 2025",
+            "kind": "conference",
             "authors": "Nikita Gushchin, David Li*, Daniil Selikhanovych*, Evgeny Burnaev, Dmitry Baranchuk, Alexander Korotin",
             "venue": "The 42nd International Conference on Machine Learning (ICML 2025)",
             "year": "2025",
@@ -220,12 +250,35 @@ PROFILE = {
         },
         {
             "title": "Medical Semantic Segmentation with Diffusion Pretrain",
+            "badge": "Preprint",
+            "kind": "preprint",
             "authors": "David Li, Anvar Kurmukov, Mikhail Goncharov, Roman Sokolov, Mikhail Belyaev",
             "venue": "arXiv preprint arXiv:2501.19265",
             "year": "2025",
             "citations": "",
             "url": "https://arxiv.org/abs/2501.19265",
             "summary": "Uses anatomically guided diffusion pretraining to improve 3D medical semantic segmentation under limited labeled data.",
+        },
+    ],
+    # Summary chips above the publication list. Edit by hand when the list changes.
+    "publication_stats": [
+        {"value": "5×", "label": "A*"},
+        {"value": "2×", "label": "Oral"},
+        {"value": "3×", "label": "Workshops"},
+    ],
+    # Blog posts, newest first. "url_name" is the route name in homepage/urls.py.
+    "posts": [
+        {
+            "url_name": "idlm_blog",
+            "kicker": "ICML 2026",
+            "title": "Few-step text generation with Inverse Distillation",
+            "description": "Inverse-distilled diffusion language models for fast parallel text generation.",
+            "date": "May 29, 2026",
+            "date_iso": "2026-05-29",
+            "image": "homepage/blog/idlm-teaser.png",
+            "image_width": 1956,
+            "image_height": 796,
+            "image_alt": "Teaser comparing diffusion training with inverse distillation",
         },
     ],
 }

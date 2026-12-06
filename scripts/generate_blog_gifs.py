@@ -1,27 +1,59 @@
+"""Render the animated token diagrams of the IDLM post.
+
+Every GIF is produced twice, once per site theme, so the diagrams match the page
+in both the dark and the light theme:
+
+    idlm-<name>.gif         dark theme
+    idlm-<name>-light.gif   light theme
+
+The colours mirror the diagram tokens in homepage/static/homepage/blog.css
+(blue = settled, aqua = just generated, grey = unknown, red = conflict).
+
+Run with the project's virtualenv:  .venv/bin/python scripts/generate_blog_gifs.py
+"""
 from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "homepage" / "static" / "homepage" / "blog"
 
-INK = (237, 246, 255)
-MUTED = (172, 190, 222)
-CYAN = (25, 198, 255)
-GREEN = (172, 245, 132)
-PURPLE = (190, 100, 255)
-RED = (255, 99, 118)
-AMBER = (255, 211, 162)
+Color = tuple[int, int, int]
 
-BLUE_FILL = (2, 16, 38)
-GREEN_FILL = (20, 73, 45)
-PURPLE_FILL = (48, 24, 91)
-RED_FILL = (92, 29, 39)
-MUTED_FILL = (13, 27, 53)
-BG = (2, 8, 22)
+THEMES: dict[str, dict[str, Color]] = {
+    "dark": {
+        "bg": (10, 15, 28),
+        "ink": (233, 238, 248),
+        "muted": (169, 180, 200),
+        "line": (58, 68, 94),
+        "blue": (51, 140, 237),
+        "aqua": (0, 168, 136),
+        "aqua_ink": (95, 211, 187),
+        "noise": (142, 154, 176),
+        "red": (235, 98, 99),
+        "red_ink": (242, 148, 149),
+    },
+    "light": {
+        "bg": (248, 250, 252),
+        "ink": (15, 23, 42),
+        "muted": (71, 85, 105),
+        "line": (196, 204, 217),
+        "blue": (37, 125, 224),
+        "aqua": (0, 159, 128),
+        "aqua_ink": (0, 112, 90),
+        "noise": (123, 135, 156),
+        "red": (220, 60, 61),
+        "red_ink": (180, 35, 38),
+    },
+}
+
+
+def mix(color: Color, base: Color, amount: float) -> Color:
+    """Blend ``color`` over ``base`` (amount 0..1), like a translucent fill."""
+    return tuple(round(base[i] + (color[i] - base[i]) * amount) for i in range(3))  # type: ignore[return-value]
 
 
 def font(size: int) -> ImageFont.FreeTypeFont:
@@ -37,27 +69,21 @@ def font(size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def background(width: int, height: int) -> Image.Image:
-    img = Image.new("RGB", (width, height), BG)
-    pix = img.load()
-    for y in range(height):
-        for x in range(width):
-            stripe = 9 if x % 18 in {0, 1} else 0
-            glow = max(0, 1 - abs((x / width) - 0.5) * 1.8) * 10
-            pix[x, y] = (BG[0], min(30, BG[1] + stripe // 3), min(62, BG[2] + stripe + round(glow)))
-    return img.convert("RGBA")
+def background(width: int, height: int, t: dict[str, Color]) -> Image.Image:
+    return Image.new("RGB", (width, height), t["bg"])
 
 
-def style(kind: str) -> tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]:
+def style(kind: str, t: dict[str, Color]) -> tuple[Color, Color, Color]:
+    """(fill, outline, text) for a token box."""
     if kind == "active":
-        return GREEN_FILL, GREEN, (230, 255, 220)
+        return mix(t["aqua"], t["bg"], 0.18), t["aqua"], t["ink"]
     if kind == "unknown":
-        return PURPLE_FILL, PURPLE, (221, 184, 255)
+        return mix(t["noise"], t["bg"], 0.14), t["noise"], t["muted"]
     if kind == "bad":
-        return RED_FILL, RED, (255, 228, 231)
+        return mix(t["red"], t["bg"], 0.16), t["red"], t["ink"]
     if kind == "muted":
-        return MUTED_FILL, (93, 128, 174), MUTED
-    return BLUE_FILL, CYAN, INK
+        return mix(t["noise"], t["bg"], 0.07), t["line"], t["muted"]
+    return mix(t["blue"], t["bg"], 0.16), t["blue"], t["ink"]
 
 
 def draw_text_centered(
@@ -65,7 +91,7 @@ def draw_text_centered(
     box: tuple[int, int, int, int],
     text: str,
     *,
-    fill: tuple[int, int, int],
+    fill: Color,
     size: int,
     max_pad: int = 34,
 ) -> None:
@@ -88,21 +114,17 @@ def draw_token(
     box: tuple[int, int, int, int],
     text: str,
     kind: str,
+    t: dict[str, Color],
     *,
     focus: bool = False,
     font_size: int = 50,
 ) -> None:
-    fill, outline, text_color = style(kind)
-    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    glow_draw = ImageDraw.Draw(glow)
-    glow_draw.rounded_rectangle(box, radius=23, fill=(*outline, 74 if kind == "active" else 38))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(10)))
-
+    fill, outline, text_color = style(kind, t)
     draw = ImageDraw.Draw(img)
-    draw.rounded_rectangle(box, radius=23, fill=(*fill, 244), outline=(*outline, 245), width=4)
-    draw.rounded_rectangle((box[0] + 5, box[1] + 5, box[2] - 5, box[3] - 5), radius=18, outline=(255, 255, 255, 26), width=2)
     if focus:
-        draw.rounded_rectangle((box[0] - 7, box[1] - 7, box[2] + 7, box[3] + 7), radius=28, outline=(*outline, 210), width=4)
+        ring = (box[0] - 9, box[1] - 9, box[2] + 9, box[3] + 9)
+        draw.rounded_rectangle(ring, radius=30, outline=mix(outline, t["bg"], 0.55), width=4)
+    draw.rounded_rectangle(box, radius=22, fill=fill, outline=outline, width=4)
     draw_text_centered(draw, box, text, fill=text_color, size=font_size)
 
 
@@ -116,17 +138,11 @@ def generation_boxes(width: int) -> list[tuple[int, int, int, int]]:
     return [(x0 + i * (token_w + gap), y, x0 + i * (token_w + gap) + token_w, y + token_h) for i in range(5)]
 
 
-def draw_generation_frame(tokens: list[str], kinds: list[str]) -> Image.Image:
-    img = background(1400, 295)
+def draw_generation_frame(tokens: list[str], kinds: list[str], t: dict[str, Color]) -> Image.Image:
+    img = background(1400, 295, t)
     for box, text, kind in zip(generation_boxes(1400), tokens, kinds):
-        draw_token(img, box, text, kind, font_size=52)
+        draw_token(img, box, text, kind, t, font_size=52)
     return img
-
-
-def draw_panel(img: Image.Image) -> None:
-    draw = ImageDraw.Draw(img)
-    box = (26, 26, img.width - 26, img.height - 26)
-    draw.rounded_rectangle(box, radius=32, fill=(3, 15, 36, 232), outline=(*CYAN, 205), width=3)
 
 
 def factor_boxes(width: int) -> list[tuple[int, int, int, int]]:
@@ -139,76 +155,82 @@ def factor_boxes(width: int) -> list[tuple[int, int, int, int]]:
     return [(x0 + i * (token_w + gap), y, x0 + i * (token_w + gap) + token_w, y + token_h) for i in range(4)]
 
 
-def pill(draw: ImageDraw.ImageDraw, text: str, x: int, y: int, color: tuple[int, int, int]) -> None:
+def pill(draw: ImageDraw.ImageDraw, text: str, x: int, y: int, t: dict[str, Color], tone: str) -> None:
+    """Caption chip in the top-left corner. ``tone``: neutral, good or bad."""
+    outline, text_color = {
+        "neutral": (t["line"], t["muted"]),
+        "good": (t["aqua"], t["aqua_ink"]),
+        "bad": (t["red"], t["red_ink"]),
+    }[tone]
     small = font(24)
     bbox = draw.textbbox((0, 0), text, font=small)
     box = (x, y, x + bbox[2] - bbox[0] + 34, y + 44)
-    draw.rounded_rectangle(box, radius=20, fill=(3, 15, 36), outline=(*color, 230), width=2)
-    draw.text((x + 17, y + 10), text, font=small, fill=color)
+    draw.rounded_rectangle(box, radius=20, fill=t["bg"], outline=outline, width=2)
+    draw.text((x + 17, y + 10), text, font=small, fill=text_color)
 
 
 def arc_between(
     draw: ImageDraw.ImageDraw,
     boxes: list[tuple[int, int, int, int]],
+    t: dict[str, Color],
     *,
-    color: tuple[int, int, int],
+    color: Color,
     broken: bool = False,
 ) -> None:
     x1 = (boxes[1][0] + boxes[1][2]) // 2
     x2 = (boxes[2][0] + boxes[2][2]) // 2
     y = boxes[1][1] - 68
-    draw.arc((x1, y - 74, x2, y + 74), 205, 335, fill=(*color, 230), width=7)
-    draw.ellipse((x1 - 10, boxes[1][1] - 15, x1 + 10, boxes[1][1] + 5), fill=(*color, 230))
-    draw.ellipse((x2 - 10, boxes[2][1] - 15, x2 + 10, boxes[2][1] + 5), fill=(*color, 230))
+    draw.arc((x1, y - 74, x2, y + 74), 205, 335, fill=color, width=7)
+    draw.ellipse((x1 - 10, boxes[1][1] - 15, x1 + 10, boxes[1][1] + 5), fill=color)
+    draw.ellipse((x2 - 10, boxes[2][1] - 15, x2 + 10, boxes[2][1] + 5), fill=color)
     if broken:
         cx = (x1 + x2) // 2
         cy = y + 4
-        draw.line((cx - 17, cy - 17, cx + 17, cy + 17), fill=(*RED, 255), width=7)
-        draw.line((cx + 17, cy - 17, cx - 17, cy + 17), fill=(*RED, 255), width=7)
+        draw.line((cx - 17, cy - 17, cx + 17, cy + 17), fill=t["red"], width=7)
+        draw.line((cx + 17, cy - 17, cx - 17, cy + 17), fill=t["red"], width=7)
 
 
-def noun_verb_labels(draw: ImageDraw.ImageDraw, boxes: list[tuple[int, int, int, int]]) -> None:
-    label_font = font(24)
+def noun_verb_labels(draw: ImageDraw.ImageDraw, boxes: list[tuple[int, int, int, int]], t: dict[str, Color]) -> None:
     for idx, label in [(1, "noun"), (2, "verb")]:
         cx = (boxes[idx][0] + boxes[idx][2]) // 2
         box = (cx - 92, boxes[idx][1] - 96, cx + 92, boxes[idx][1] - 42)
-        draw.rounded_rectangle(box, radius=14, fill=(4, 32, 66), outline=(*CYAN, 230), width=2)
-        draw_text_centered(draw, box, label, fill=CYAN, size=24, max_pad=20)
-        draw.polygon([(cx - 10, boxes[idx][1] - 32), (cx + 10, boxes[idx][1] - 32), (cx, boxes[idx][1] - 12)], fill=CYAN)
+        draw.rounded_rectangle(box, radius=14, fill=mix(t["blue"], t["bg"], 0.16), outline=t["blue"], width=2)
+        draw_text_centered(draw, box, label, fill=t["ink"], size=24, max_pad=20)
+        draw.polygon([(cx - 10, boxes[idx][1] - 32), (cx + 10, boxes[idx][1] - 32), (cx, boxes[idx][1] - 12)], fill=t["blue"])
 
 
 def draw_factor_frame(
     tokens: list[str],
     kinds: list[str],
+    t: dict[str, Color],
     *,
     label: str,
-    label_color: tuple[int, int, int],
-    arc: tuple[int, int, int] | None = None,
+    tone: str = "neutral",
+    arc: str | None = None,
     broken_arc: bool = False,
     noun_labels: bool = False,
     focus_index: int | None = None,
     underline_bad: bool = False,
 ) -> Image.Image:
-    img = background(1400, 424)
-    draw_panel(img)
+    img = background(1400, 424, t)
     draw = ImageDraw.Draw(img)
     boxes = factor_boxes(1400)
-    pill(draw, label, 78, 58, label_color)
+    pill(draw, label, 78, 58, t, tone)
     if arc is not None:
-        arc_between(draw, boxes, color=arc, broken=broken_arc)
+        arc_between(draw, boxes, t, color=t[arc], broken=broken_arc)
     if noun_labels:
-        noun_verb_labels(draw, boxes)
+        noun_verb_labels(draw, boxes, t)
     for i, (box, text, kind) in enumerate(zip(boxes, tokens, kinds)):
-        draw_token(img, box, text, kind, focus=i == focus_index, font_size=46)
+        draw_token(img, box, text, kind, t, focus=i == focus_index, font_size=46)
     if underline_bad:
         y = boxes[1][3] + 22
-        draw.line((boxes[1][0] + 36, y, boxes[2][2] - 36, y), fill=(*RED, 255), width=6)
+        draw.line((boxes[1][0] + 36, y, boxes[2][2] - 36, y), fill=t["red"], width=6)
     return img
 
 
 def save_gif(path: Path, frames: list[Image.Image], durations: list[int]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    palette_frames = [frame.convert("P", palette=Image.Palette.ADAPTIVE, colors=128) for frame in frames]
+    palette_frames = [frame.convert("P", palette=Image.Palette.ADAPTIVE, colors=64) for frame in frames]
     palette_frames[0].save(
         path,
         save_all=True,
@@ -216,68 +238,71 @@ def save_gif(path: Path, frames: list[Image.Image], durations: list[int]) -> Non
         duration=durations,
         loop=0,
         disposal=2,
-        optimize=False,
+        optimize=True,
     )
 
 
-def generation_gifs() -> None:
+def generation_gifs(t: dict[str, Color], suffix: str) -> None:
+    def frame(tokens: list[str], kinds: list[str]) -> Image.Image:
+        return draw_generation_frame(tokens, kinds, t)
+
     save_gif(
-        OUT / "idlm-autoregressive-generation.gif",
+        OUT / f"idlm-autoregressive-generation{suffix}.gif",
         [
-            draw_generation_frame(["The", "?", "?", "?", "?"], ["active", "unknown", "unknown", "unknown", "unknown"]),
-            draw_generation_frame(["The", "small", "?", "?", "?"], ["settled", "active", "unknown", "unknown", "unknown"]),
-            draw_generation_frame(["The", "small", "cat", "?", "?"], ["settled", "settled", "active", "unknown", "unknown"]),
-            draw_generation_frame(["The", "small", "cat", "sat", "?"], ["settled", "settled", "settled", "active", "unknown"]),
-            draw_generation_frame(["The", "small", "cat", "sat", "down"], ["settled", "settled", "settled", "settled", "active"]),
+            frame(["The", "?", "?", "?", "?"], ["active", "unknown", "unknown", "unknown", "unknown"]),
+            frame(["The", "small", "?", "?", "?"], ["settled", "active", "unknown", "unknown", "unknown"]),
+            frame(["The", "small", "cat", "?", "?"], ["settled", "settled", "active", "unknown", "unknown"]),
+            frame(["The", "small", "cat", "sat", "?"], ["settled", "settled", "settled", "active", "unknown"]),
+            frame(["The", "small", "cat", "sat", "down"], ["settled", "settled", "settled", "settled", "active"]),
         ],
         [900, 980, 980, 980, 1700],
     )
     save_gif(
-        OUT / "idlm-diffusion-generation.gif",
+        OUT / f"idlm-diffusion-generation{suffix}.gif",
         [
-            draw_generation_frame(["?", "?", "?", "?", "?"], ["unknown"] * 5),
-            draw_generation_frame(["The", "?", "cat", "?", "down"], ["active", "unknown", "active", "unknown", "active"]),
-            draw_generation_frame(["The", "?", "cat", "?", "down"], ["settled", "unknown", "settled", "unknown", "settled"]),
-            draw_generation_frame(["The", "small", "cat", "sat", "down"], ["settled", "active", "settled", "active", "settled"]),
-            draw_generation_frame(["The", "small", "cat", "sat", "down"], ["settled"] * 5),
+            frame(["?", "?", "?", "?", "?"], ["unknown"] * 5),
+            frame(["The", "?", "cat", "?", "down"], ["active", "unknown", "active", "unknown", "active"]),
+            frame(["The", "?", "cat", "?", "down"], ["settled", "unknown", "settled", "unknown", "settled"]),
+            frame(["The", "small", "cat", "sat", "down"], ["settled", "active", "settled", "active", "settled"]),
+            frame(["The", "small", "cat", "sat", "down"], ["settled"] * 5),
         ],
         [900, 980, 980, 980, 1700],
     )
 
 
-def factorization_gifs() -> None:
-    first = draw_factor_frame(
+def factorization_gifs(t: dict[str, Color], suffix: str) -> None:
+    def frame(tokens: list[str], kinds: list[str], **options) -> Image.Image:
+        return draw_factor_frame(tokens, kinds, t, **options)
+
+    first = frame(
         ["The", "?", "?", "sleeping"],
         ["muted", "unknown", "unknown", "muted"],
         label="two linked blanks",
-        label_color=AMBER,
-        arc=CYAN,
+        arc="blue",
     )
     save_gif(
-        OUT / "idlm-factorization-large-step.gif",
+        OUT / f"idlm-factorization-large-step{suffix}.gif",
         [
             first,
-            draw_factor_frame(
+            frame(
                 ["The", "?", "?", "sleeping"],
                 ["muted", "unknown", "unknown", "muted"],
                 label="factorized large jump",
-                label_color=AMBER,
                 noun_labels=True,
             ),
-            draw_factor_frame(
+            frame(
                 ["The", "cat", "are", "sleeping"],
                 ["active", "bad", "bad", "active"],
                 label="sampled independently",
-                label_color=AMBER,
-                arc=RED,
+                arc="red",
                 broken_arc=True,
             ),
-            draw_factor_frame(
+            frame(
                 ["The", "cat", "are", "sleeping"],
                 ["active", "bad", "bad", "active"],
                 label="inconsistent sentence",
-                label_color=RED,
-                arc=RED,
+                tone="bad",
+                arc="red",
                 broken_arc=True,
                 underline_bad=True,
             ),
@@ -285,31 +310,29 @@ def factorization_gifs() -> None:
         [900, 1050, 1200, 1500],
     )
     save_gif(
-        OUT / "idlm-factorization-small-steps.gif",
+        OUT / f"idlm-factorization-small-steps{suffix}.gif",
         [
             first,
-            draw_factor_frame(
+            frame(
                 ["The", "cat", "?", "sleeping"],
                 ["active", "active", "unknown", "active"],
                 label="small step: noun",
-                label_color=AMBER,
-                arc=CYAN,
+                arc="blue",
                 focus_index=1,
             ),
-            draw_factor_frame(
+            frame(
                 ["The", "cat", "is", "sleeping"],
                 ["active", "active", "active", "active"],
                 label="next step: verb",
-                label_color=AMBER,
-                arc=GREEN,
+                arc="aqua",
                 focus_index=2,
             ),
-            draw_factor_frame(
+            frame(
                 ["The", "cat", "is", "sleeping"],
                 ["active", "active", "active", "active"],
                 label="consistent sentence",
-                label_color=GREEN,
-                arc=GREEN,
+                tone="good",
+                arc="aqua",
             ),
         ],
         [900, 1050, 1200, 1500],
@@ -317,8 +340,10 @@ def factorization_gifs() -> None:
 
 
 def main() -> None:
-    generation_gifs()
-    factorization_gifs()
+    for name, theme in THEMES.items():
+        suffix = "" if name == "dark" else f"-{name}"
+        generation_gifs(theme, suffix)
+        factorization_gifs(theme, suffix)
 
 
 if __name__ == "__main__":
