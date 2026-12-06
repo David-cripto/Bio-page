@@ -774,7 +774,7 @@
           distribution that produced the teacher. This inverse-distillation line started from
           <a href="https://arxiv.org/abs/2502.01362" target="_blank" rel="noopener noreferrer">Inverse Bridge Matching Distillation</a>,
           was extended by
-          <a href="https://openreview.net/forum?id=8NuN5UzXLC" target="_blank" rel="noopener noreferrer">Universal Inverse Distillation</a>,
+          <a href="https://arxiv.org/abs/2509.22459" target="_blank" rel="noopener noreferrer">Universal Inverse Distillation</a>,
           and was further clarified by
           <a href="https://arxiv.org/abs/2503.13358" target="_blank" rel="noopener noreferrer">Residual Shifting Distillation</a>
           in relation to DMD-like objectives. In continuous domains, this gives both a theoretical
@@ -1813,12 +1813,18 @@ x_k <span class="alg-op">&larr;</span> terminal_noise(process)
           <button class="bibtex-copy" type="button" data-copy-target="idlm-bibtex" aria-label="Copy BibTeX entry">
             {% icon "copy" "bibtex-copy__icon" %}{% icon "check" "bibtex-copy__done" %}<span data-copy-label>Copy</span>
           </button>
-          <pre id="idlm-bibtex" class="algorithm-code bibtex-code"><code>@article{li2026idlm,
-  title={IDLM: Inverse-distilled Diffusion Language Models},
+          {# verbatim: BibTeX uses double braces, which the template engine would read as a variable #}
+          <pre id="idlm-bibtex" class="algorithm-code bibtex-code"><code>{% verbatim %}@inproceedings{li2026idlm,
+  title={{IDLM}: Inverse-distilled Diffusion Language Models},
   author={Li, David and Gushchin, Nikita and Abulkhanov, Dmitry and Moulines, Eric and Oseledets, Ivan and Panov, Maxim and Korotin, Alexander},
-  journal={arXiv preprint arXiv:2602.19066},
-  year={2026}
-}</code></pre>
+  booktitle={Proceedings of the 43rd International Conference on Machine Learning},
+  pages={67143--67182},
+  year={2026},
+  volume={306},
+  series={Proceedings of Machine Learning Research},
+  publisher={PMLR},
+  url={https://proceedings.mlr.press/v306/li26az.html}
+}{% endverbatim %}</code></pre>
         </div>
       </section>
     </article>

@@ -40,6 +40,10 @@ Everything on the home and publications pages comes from `homepage/profile_data.
 - `papers` — the publication list, grouped by `year` in the order given. `badge` is
   the short venue label, `kind` is `conference`, `workshop` or `preprint`, and an
   optional `award` (for example `"Oral"`) adds a second badge.
+  Links: `url` is the main paper link — the title points to it (or to `title_url`)
+  and its chip is named after the host (arXiv, OpenReview, otherwise Paper).
+  `proceedings_url`, `openreview_url`, `code_url` and `webpage_url` are optional
+  and each adds one more chip.
 - `publication_stats` — the summary chips above the list. They are written by hand,
   so update them together with `papers`.
 - `posts` — the cards on the blog page and the "From the blog" block.
